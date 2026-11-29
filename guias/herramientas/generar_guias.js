@@ -1,9 +1,11 @@
-/* Genera las guías de campo imprimibles (A4 apaisado) con fotos de iNaturalist.
+/* Genera las guías de campo imprimibles (A4 apaisado) con fotos de iNaturalist,
+ * en español, inglés, alemán, neerlandés y francés.
  *
- * Uso (desde la raíz del repo):  node guias/herramientas/generar_guias.js
+ * Uso (desde la raíz del repo):  FECHA=2026-11-29 node guias/herramientas/generar_guias.js
  *
- * Datos: nombres, estatus y conservación salen de catalogo/datos.js (el catálogo
- * es la fuente). Fotos: guias/herramientas/fotos.tsv (id, foto_id, ext, licencia,
+ * Datos: nombres (es, en, de), estatus y conservación salen de catalogo/datos.js
+ * (el catálogo es la fuente). Nombres en neerlandés y francés: guias/herramientas/nombres.tsv
+ * (iNaturalist). Fotos: guias/herramientas/fotos.tsv (id, foto_id, ext, licencia,
  * crédito), descargadas en tamaño «large» de iNaturalist en guias/fotos/{id}.jpg.
  * Solo se usan fotos con licencia libre (CC0, CC BY, CC BY-NC…), con autor,
  * licencia y enlace a la original.
@@ -15,6 +17,8 @@ const { chromium } = require("playwright");
 
 const RAIZ = path.resolve(__dirname, "../..");
 const ACTUALIZADO = process.env.FECHA || new Date().toISOString().slice(0, 10);
+const URL_CATALOGO = "https://sanblasreservaambiental.org/materiales/catalogo/";
+const IDIOMAS = ["es", "en", "de", "nl", "fr"];
 
 function cargarCatalogo() {
   const ctx = { window: {} };
@@ -23,17 +27,66 @@ function cargarCatalogo() {
   return ctx.window;
 }
 
+function leerTsv(archivo) {
+  return fs.readFileSync(path.join(__dirname, archivo), "utf8").split("\n")
+    .filter((l) => l.trim() && !l.startsWith("#")).map((l) => l.split("\t"));
+}
+
 function cargarFotos() {
   const fotos = {};
-  for (const linea of fs.readFileSync(path.join(__dirname, "fotos.tsv"), "utf8").split("\n")) {
-    if (!linea.trim()) continue;
-    const [id, fotoId, , licencia, credito] = linea.split("\t");
-    fotos[id] = { fotoId, licencia, credito };
-  }
+  for (const [id, fotoId, , licencia, credito] of leerTsv("fotos.tsv")) fotos[id] = { fotoId, licencia, credito };
   return fotos;
 }
 
+function cargarNombres() {
+  const nombres = {};
+  for (const [id, nl, fr] of leerTsv("nombres.tsv")) nombres[id] = { nl, fr };
+  return nombres;
+}
+
 const LICENCIAS = { "cc0": "CC0", "cc-by": "CC BY", "cc-by-nc": "CC BY-NC", "cc-by-sa": "CC BY-SA", "cc-by-nc-sa": "CC BY-NC-SA", "cc-by-nd": "CC BY-ND", "cc-by-nc-nd": "CC BY-NC-ND" };
+
+/* Etiquetas de estatus en neerlandés y francés (es, en y de vienen del catálogo). */
+const ESTATUS_EXTRA = {
+  "endemica-tenerife":   { nl: "Endemisch voor Tenerife",     fr: "Endémique de Tenerife" },
+  "endemica-canaria":    { nl: "Endemisch voor de Canarische Eilanden", fr: "Endémique des Canaries" },
+  "endemica-macaro":     { nl: "Endemisch voor Macaronesië",  fr: "Endémique de Macaronésie" },
+  "subespecie-endemica": { nl: "Endemische ondersoort",       fr: "Sous-espèce endémique" },
+  "nativa":              { nl: "Inheems",                     fr: "Indigène" },
+  "introducida":         { nl: "Geïntroduceerd",              fr: "Introduite" },
+  "residente":           { nl: "Standvogel",                  fr: "Sédentaire" },
+  "invernante":          { nl: "Wintergast en doortrekker",   fr: "Hivernant et migrateur" },
+  "estival":             { nl: "Zomergast",                   fr: "Estivant" },
+  "protegida":           { nl: "Beschermd",                   fr: "Protégée" },
+  "ceea-vu":             { nl: "Kwetsbaar (Spaanse rode lijst)", fr: "Vulnérable (liste rouge espagnole)" },
+  "uicn-cr":             { nl: "Ernstig bedreigd (IUCN)",     fr: "En danger critique (UICN)" },
+  "uicn-en":             { nl: "Bedreigd (IUCN)",             fr: "En danger (UICN)" },
+  "uicn-vu":             { nl: "Kwetsbaar (IUCN)",            fr: "Vulnérable (UICN)" },
+};
+
+/* Textos comunes a todas las guías. */
+const TEXTOS = {
+  es: { foto: "Foto", dominio: "dominio público", actualizado: "Actualizado el", fotosT: "Las fotos",
+        fotos: "Todas las fotos proceden de <b>iNaturalist</b> y tienen licencia libre (CC0, CC BY o CC BY-NC). Debajo de cada una figuran su autoría y su licencia; en el PDF, el pie enlaza a la foto original.",
+        inat: "¿Han visto alguna de estas especies en la Reserva? Súbanla a iNaturalist: el proyecto <b>San Blas Reserva Ambiental</b> la recoge sola.",
+        catalogoT: "Catálogo de especies", catalogo: "Escaneen el código para ver más especies de la Reserva, con fichas para cada nivel." },
+  en: { foto: "Photo", dominio: "public domain", actualizado: "Updated", fotosT: "The photos",
+        fotos: "All photos come from <b>iNaturalist</b> and have an open licence (CC0, CC BY or CC BY-NC). The author and licence are shown under each one; in the PDF, the caption links to the original photo.",
+        inat: "Have you seen any of these species in the Reserve? Upload it to iNaturalist: the <b>San Blas Reserva Ambiental</b> project picks it up automatically.",
+        catalogoT: "Species catalogue", catalogo: "Scan the code to see more species from the Reserve, with sheets for each school level." },
+  de: { foto: "Foto", dominio: "gemeinfrei", actualizado: "Aktualisiert am", fotosT: "Die Fotos",
+        fotos: "Alle Fotos stammen von <b>iNaturalist</b> und stehen unter freier Lizenz (CC0, CC BY oder CC BY-NC). Urheber und Lizenz stehen unter jedem Foto; im PDF verlinkt die Bildunterschrift auf das Original.",
+        inat: "Haben Sie eine dieser Arten im Reservat gesehen? Laden Sie sie bei iNaturalist hoch: Das Projekt <b>San Blas Reserva Ambiental</b> übernimmt die Beobachtung automatisch.",
+        catalogoT: "Artenkatalog", catalogo: "Scannen Sie den Code für weitere Arten des Reservats, mit Steckbriefen für jede Altersstufe." },
+  nl: { foto: "Foto", dominio: "publiek domein", actualizado: "Bijgewerkt op", fotosT: "De foto's",
+        fotos: "Alle foto's komen van <b>iNaturalist</b> en hebben een open licentie (CC0, CC BY of CC BY-NC). Onder elke foto staan de maker en de licentie; in de pdf linkt het onderschrift naar de originele foto.",
+        inat: "Heb je een van deze soorten in het reservaat gezien? Zet hem op iNaturalist: het project <b>San Blas Reserva Ambiental</b> neemt de waarneming automatisch op.",
+        catalogoT: "Soortencatalogus", catalogo: "Scan de code voor meer soorten uit het reservaat, met fiches per onderwijsniveau." },
+  fr: { foto: "Photo", dominio: "domaine public", actualizado: "Mis à jour le", fotosT: "Les photos",
+        fotos: "Toutes les photos proviennent d'<b>iNaturalist</b> et sont sous licence libre (CC0, CC BY ou CC BY-NC). L'auteur et la licence figurent sous chaque photo ; dans le PDF, la légende renvoie à la photo originale.",
+        inat: "Vous avez vu l'une de ces espèces dans la Réserve ? Publiez-la sur iNaturalist : le projet <b>San Blas Reserva Ambiental</b> l'ajoute automatiquement.",
+        catalogoT: "Catalogue des espèces", catalogo: "Scannez le code pour découvrir d'autres espèces de la Réserve, avec des fiches par niveau scolaire." },
+};
 
 /* «(c) pepeyoda, some rights reserved (CC BY-NC)» → «pepeyoda» */
 function autoria(credito) {
@@ -48,98 +101,119 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const MOSTRAR = ["endemica-tenerife", "endemica-canaria", "endemica-macaro", "subespecie-endemica", "nativa", "introducida", "residente", "invernante", "estival", "protegida"];
 const RESALTAR = new Set(["endemica-tenerife", "endemica-canaria", "endemica-macaro", "subespecie-endemica"]);
 
-function tarjeta(e, foto, cat) {
+function etiqueta(cat, k, idioma) {
+  if (idioma === "nl" || idioma === "fr") return ESTATUS_EXTRA[k][idioma];
+  return cat.ESTATUS[k][idioma].replace(" (Catálogo Español de Especies Amenazadas)", " (CEEA)");
+}
+
+function tarjeta(e, foto, nombre, cat, idioma, T) {
   const cons = cat.CONSERVACION[e.cientifico.toLowerCase()] || {};
   const estatus = MOSTRAR.filter((k) => e.estatus.includes(k));
   if (cons.ceea === "vu") estatus.push("ceea-vu");
   if (cons.uicn) estatus.push("uicn-" + cons.uicn);
   if (cons.protegida && !estatus.includes("protegida")) estatus.push("protegida");
   const chips = estatus
-    .map((k) => `<span class="chip${RESALTAR.has(k) ? " endemica" : ""}${/uicn|ceea/.test(k) ? " amenaza" : ""}">${esc(cat.ESTATUS[k].es.replace(" (Catálogo Español de Especies Amenazadas)", " (CEEA)"))}</span>`)
+    .map((k) => `<span class="chip${RESALTAR.has(k) ? " endemica" : ""}${/uicn|ceea/.test(k) ? " amenaza" : ""}">${esc(etiqueta(cat, k, idioma))}</span>`)
     .join("");
   const url = `https://www.inaturalist.org/photos/${foto.fotoId}`;
+  const autor = autoria(foto.credito);
   return `<figure class="ficha">
   <div class="foto"><img src="${path.join(RAIZ, "guias/fotos", e.id + ".jpg")}" alt=""></div>
   <figcaption>
-    <h2>${esc(e.nombre.es)}</h2>
+    <h2>${esc(nombre)}</h2>
     <p class="cientifico">${esc(e.cientifico)}</p>
     <p class="chips">${chips}</p>
-    <p class="credito"><a href="${url}">Foto: ${autoria(foto.credito) ? esc(autoria(foto.credito)) + " · " : "dominio público · "}${LICENCIAS[foto.licencia] || foto.licencia} · iNaturalist</a></p>
+    <p class="credito"><a href="${url}">${T.foto}: ${autor ? esc(autor) : T.dominio} · ${LICENCIAS[foto.licencia] || foto.licencia} · iNaturalist</a></p>
   </figcaption>
 </figure>`;
 }
 
-function pagina({ titulo, subtitulo, fichas, n, total, pie }) {
+function pagina({ T, titulo, subtitulo, fichas, n, total, pie }) {
   return `<section class="pagina">
-  ${n === 1 ? `<header class="cabecera">
+  <header class="cabecera${n > 1 ? " corta" : ""}">
     <img class="logo" src="${path.join(RAIZ, "marca/logo-reserva.png")}" alt="San Blas Reserva Ambiental">
-    <div><h1>${titulo}</h1><p>${subtitulo}</p></div>
-  </header>` : ""}
+    <div><h1>${titulo}</h1>${n === 1 ? `<p>${subtitulo}</p>` : ""}</div>
+  </header>
   <div class="rejilla">${fichas.join("\n")}${pie || ""}</div>
-  <footer><span>${titulo} · San Blas Reserva Ambiental · Actualizado el ${fecha(ACTUALIZADO)}</span>
-    <span class="gd"><img src="${path.join(RAIZ, "marca/monograma-plano-marron.svg")}" alt=""> ${n} / ${total}</span></footer>
+  <footer><span>${titulo} · San Blas Reserva Ambiental · ${T.actualizado} ${fecha(ACTUALIZADO)}</span>
+    <span class="gd"><img src="${path.join(RAIZ, "marca/monograma-gd-marron.svg")}" alt=""> ${n} / ${total}</span></footer>
 </section>`;
 }
 
+/* La foto tiene siempre la misma altura (ALTO_FOTO) en todas las fichas y páginas. */
+const ALTO_FOTO = "52mm";
 const CSS = `
 @page { size: A4 landscape; margin: 0; }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif; color: #2b2620; background: #fffdf8; }
-.pagina { width: 297mm; height: 210mm; padding: 9mm 10mm 7mm; display: flex; flex-direction: column; page-break-after: always; overflow: hidden; }
-.cabecera { display: flex; align-items: center; gap: 6mm; margin-bottom: 4mm; }
+.pagina { width: 297mm; height: 210mm; padding: 8mm 10mm 7mm; display: flex; flex-direction: column; page-break-after: always; overflow: hidden; }
+.cabecera { display: flex; align-items: center; gap: 6mm; height: 17mm; margin-bottom: 4mm; }
 .cabecera .logo { height: 17mm; }
 .cabecera h1 { font-size: 22pt; letter-spacing: .01em; color: #2e7d5b; }
+.cabecera.corta h1 { font-size: 15pt; }
 .cabecera p { font-size: 9.5pt; color: #6f655a; max-width: 200mm; }
-.rejilla { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr; gap: 4mm; min-height: 0; }
+.rejilla { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr; gap: 4mm; min-height: 0; }
 .ficha { display: flex; flex-direction: column; background: #fff; border: .3mm solid #ddd3c3; border-radius: 3mm; overflow: hidden; min-height: 0; }
-.foto { flex: 1; min-height: 0; background: #eee6d8; }
+.foto { height: ${ALTO_FOTO}; flex: none; background: #eee6d8; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-figcaption { padding: 2mm 2.5mm 1.8mm; }
+figcaption { flex: 1; display: flex; flex-direction: column; padding: 2mm 2.5mm 1.8mm; }
 h2 { font-size: 11pt; line-height: 1.15; }
 .cientifico { font-style: italic; font-size: 8.5pt; color: #6f655a; margin-top: .4mm; }
 .chips { margin-top: 1.2mm; display: flex; flex-wrap: wrap; gap: .8mm; }
 .chip { font-size: 6.4pt; padding: .3mm 1.4mm; border-radius: 2mm; background: #efe8dc; color: #4b4239; }
 .chip.endemica { background: #2e7d5b; color: #fff; }
 .chip.amenaza { background: #b5562b; color: #fff; }
-.credito { margin-top: 1.2mm; font-size: 5.8pt; color: #8a7f72; }
+.credito { margin-top: auto; padding-top: 1mm; font-size: 5.8pt; color: #8a7f72; }
 .credito a { color: inherit; text-decoration: none; }
-.nota { grid-column: span 1; border: .3mm dashed #ddd3c3; border-radius: 3mm; padding: 3mm; font-size: 7.4pt; line-height: 1.4; color: #4b4239; display: flex; flex-direction: column; gap: 2mm; }
-.nota h3 { font-size: 9pt; color: #2e7d5b; }
+.nota { background: #fff; border: .3mm solid #ddd3c3; border-radius: 3mm; padding: 3mm; font-size: 7.4pt; line-height: 1.4; color: #4b4239; display: flex; flex-direction: column; gap: 2mm; }
+.nota h3 { font-size: 10pt; color: #2e7d5b; margin-bottom: 2mm; }
+.nota .qr { display: block; text-decoration: none; text-align: center; }
+.nota .qr img { width: 30mm; height: 30mm; display: block; margin: 0 auto; }
+.nota p { text-align: center; }
+.nota .pequena { margin-top: auto; font-size: 6pt; line-height: 1.35; text-align: left; color: #6f655a; }
 .nota a { color: #b5562b; }
 footer { display: flex; justify-content: space-between; align-items: center; margin-top: 3mm; font-size: 7pt; color: #a59a8c; }
 footer .gd { display: flex; align-items: center; gap: 1.5mm; }
-footer .gd img { height: 3.2mm; opacity: .55; }
+footer .gd img { height: 3.2mm; opacity: .7; }
 `;
 
-async function generar({ salida, titulo, subtitulo, ids, porPagina }) {
+async function generar({ base, titulos, ids, porPagina }) {
   const cat = cargarCatalogo();
   const fotos = cargarFotos();
+  const nombresExtra = cargarNombres();
   const especies = ids.map((id) => cat.ESPECIES.find((e) => e.id === id) || (() => { throw new Error("No está en el catálogo: " + id); })());
-  const fichas = especies.map((e) => {
-    if (!fotos[e.id]) throw new Error("Falta la foto de iNaturalist de " + e.id);
-    return tarjeta(e, fotos[e.id], cat);
-  });
-  const nota = `<div class="nota">
-    <h3>Las fotos</h3>
-    <p>Todas las fotos proceden de <b>iNaturalist</b> y tienen licencia libre (CC0, CC BY o CC BY-NC). Debajo de cada una figuran su autoría y su licencia; en el PDF, el pie enlaza a la foto original.</p>
-    <p>¿Han visto alguna de estas aves en la Reserva? Súbanla a iNaturalist: el proyecto <b>San Blas Reserva Ambiental</b> la recoge sola.</p>
-    <p>Más especies, con fichas por nivel, en el <b>catálogo de especies</b>: <a href="https://sanblasreservaambiental.org/materiales/catalogo/">sanblasreservaambiental.org/materiales/catalogo</a>.</p>
-  </div>`;
-  const paginas = [];
-  for (let i = 0; i < fichas.length; i += porPagina) paginas.push(fichas.slice(i, i + porPagina));
-  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${titulo}</title><style>${CSS}</style></head><body>
-${paginas.map((f, i) => pagina({ titulo, subtitulo, fichas: f, n: i + 1, total: paginas.length, pie: i === paginas.length - 1 ? nota : "" })).join("\n")}
-</body></html>`;
-  const temporal = path.join(__dirname, ".guia-temporal.html");
-  fs.writeFileSync(temporal, html);
   const navegador = await chromium.launch();
-  const p = await navegador.newPage();
-  await p.goto("file://" + temporal, { waitUntil: "networkidle" });
-  await p.pdf({ path: salida, preferCSSPageSize: true, printBackground: true });
+  for (const idioma of IDIOMAS) {
+    const T = TEXTOS[idioma];
+    const [titulo, subtitulo] = titulos[idioma];
+    const fichas = especies.map((e) => {
+      if (!fotos[e.id]) throw new Error("Falta la foto de iNaturalist de " + e.id);
+      const nombre = (idioma === "nl" || idioma === "fr") ? nombresExtra[e.id]?.[idioma] : e.nombre[idioma];
+      if (!nombre) throw new Error(`Falta el nombre en «${idioma}» de ${e.id}`);
+      return tarjeta(e, fotos[e.id], nombre, cat, idioma, T);
+    });
+    const nota = `<div class="nota">
+      <a class="qr" href="${URL_CATALOGO}"><h3>${T.catalogoT}</h3><img src="${path.join(__dirname, "qr-catalogo.svg")}" alt=""></a>
+      <p>${T.catalogo}<br><a href="${URL_CATALOGO}">sanblasreservaambiental.org/<wbr>materiales/catalogo</a></p>
+      <p class="pequena">${T.fotos} ${T.inat}</p>
+    </div>`;
+    const paginas = [];
+    for (let i = 0; i < fichas.length; i += porPagina) paginas.push(fichas.slice(i, i + porPagina));
+    const html = `<!doctype html><html lang="${idioma}"><head><meta charset="utf-8"><title>${titulo}</title><style>${CSS}</style></head><body>
+${paginas.map((f, i) => pagina({ T, titulo, subtitulo, fichas: f, n: i + 1, total: paginas.length, pie: i === paginas.length - 1 ? nota : "" })).join("\n")}
+</body></html>`;
+    const temporal = path.join(__dirname, ".guia-temporal.html");
+    fs.writeFileSync(temporal, html);
+    const p = await navegador.newPage();
+    await p.goto("file://" + temporal, { waitUntil: "networkidle" });
+    const salida = path.join(RAIZ, "guias", `${base}-${idioma}.pdf`);
+    await p.pdf({ path: salida, preferCSSPageSize: true, printBackground: true });
+    await p.close();
+    fs.unlinkSync(temporal);
+    console.log("Generado:", path.relative(RAIZ, salida));
+  }
   await navegador.close();
-  fs.unlinkSync(temporal);
-  console.log("Generado:", path.relative(RAIZ, salida));
 }
 
 const AVES = ["zarapito-trinador", "tarro-canelo", "garceta-comun", "alpispa", "anade-azulon",
@@ -148,9 +222,14 @@ const AVES = ["zarapito-trinador", "tarro-canelo", "garceta-comun", "alpispa", "
   "paloma-bravia", "tortola-turca", "perdiz-moruna", "pardela-pichoneta"];
 
 generar({
-  salida: path.join(RAIZ, "guias/guia-aves-san-blas.pdf"),
-  titulo: "Aves de San Blas",
-  subtitulo: "Las aves que se pueden ver y oír en la Reserva y su entorno, del barranco a la costa.",
+  base: "guia-aves-san-blas",
   ids: AVES,
   porPagina: 10,
+  titulos: {
+    es: ["Aves de San Blas", "Las aves que se pueden ver y oír en la Reserva y su entorno, del barranco a la costa."],
+    en: ["Birds of San Blas", "The birds you can see and hear in the Reserve and its surroundings, from the ravine to the coast."],
+    de: ["Vögel von San Blas", "Die Vögel, die man im Reservat und seiner Umgebung sehen und hören kann – von der Schlucht bis zur Küste."],
+    nl: ["Vogels van San Blas", "De vogels die je in het reservaat en de omgeving kunt zien en horen, van de kloof tot aan de kust."],
+    fr: ["Oiseaux de San Blas", "Les oiseaux que l'on peut voir et entendre dans la Réserve et ses environs, du ravin jusqu'à la côte."],
+  },
 }).catch((e) => { console.error(e); process.exit(1); });
