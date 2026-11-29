@@ -25,6 +25,11 @@ function cargarCatalogo() {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(RAIZ, "catalogo/datos.js"), "utf8"), ctx);
   vm.runInContext(fs.readFileSync(path.join(RAIZ, "catalogo/datos-inat.js"), "utf8"), ctx);
+  /* Distribución (islas: BDBC; fuera: Kew/GBIF). Sale del catálogo; mientras su copia en
+     materiales no la traiga, se usa la copia guias/herramientas/distribucion.js. */
+  const dist = fs.existsSync(path.join(RAIZ, "catalogo/distribucion.js"))
+    ? path.join(RAIZ, "catalogo/distribucion.js") : path.join(__dirname, "distribucion.js");
+  vm.runInContext(fs.readFileSync(dist, "utf8"), ctx);
   return ctx.window;
 }
 
@@ -139,6 +144,37 @@ const TEXTOS = {
         catalogoT: "Catalogue des espèces", catalogo: "Scannez le code pour découvrir d'autres espèces de la Réserve, avec des fiches par niveau scolaire." },
 };
 
+/* Textos de la distribución (es, en y de, iguales que en el catálogo). */
+const DIST = {
+  es: { fuenteDist: "Islas: Banco de Datos de Biodiversidad de Canarias; fuera: GBIF y Kew.", islas: "Islas", fuera: "Fuera", origen: "Origen", soloC: "Solo vive en Canarias", soloT: "Solo vive en Tenerife",
+        reg: { MDR: "Madeira", SEL: "Salvajes", AZO: "Azores", CVI: "Cabo Verde", NAF: "Norte de África", EU: "Europa", ASO: "Oriente Próximo", AFS: "África subsahariana", ASI: "Resto de Asia", AME: "América", OCE: "Oceanía" } },
+  en: { fuenteDist: "Islands: Canary Islands Biodiversity Databank; elsewhere: GBIF and Kew.", islas: "Islands", fuera: "Elsewhere", origen: "Native to", soloC: "Only in the Canary Islands", soloT: "Only on Tenerife",
+        reg: { MDR: "Madeira", SEL: "Savage Islands", AZO: "Azores", CVI: "Cape Verde", NAF: "North Africa", EU: "Europe", ASO: "Middle East", AFS: "Sub-Saharan Africa", ASI: "Rest of Asia", AME: "Americas", OCE: "Oceania" } },
+  de: { fuenteDist: "Inseln: Biodiversitätsdatenbank der Kanaren; außerdem: GBIF und Kew.", islas: "Inseln", fuera: "Außerdem", origen: "Herkunft", soloC: "Nur auf den Kanaren", soloT: "Nur auf Teneriffa",
+        reg: { MDR: "Madeira", SEL: "Selvagens", AZO: "Azoren", CVI: "Kap Verde", NAF: "Nordafrika", EU: "Europa", ASO: "Naher Osten", AFS: "Afrika südlich der Sahara", ASI: "Übriges Asien", AME: "Amerika", OCE: "Ozeanien" } },
+  nl: { fuenteDist: "Eilanden: Biodiversiteitsdatabank van de Canarische Eilanden; elders: GBIF en Kew.", islas: "Eilanden", fuera: "Elders", origen: "Herkomst", soloC: "Alleen op de Canarische Eilanden", soloT: "Alleen op Tenerife",
+        reg: { MDR: "Madeira", SEL: "Selvagens", AZO: "Azoren", CVI: "Kaapverdië", NAF: "Noord-Afrika", EU: "Europa", ASO: "Midden-Oosten", AFS: "Afrika ten zuiden van de Sahara", ASI: "Rest van Azië", AME: "Amerika", OCE: "Oceanië" } },
+  fr: { fuenteDist: "Îles : Banque de données sur la biodiversité des Canaries ; ailleurs : GBIF et Kew.", islas: "Îles", fuera: "Ailleurs", origen: "Origine", soloC: "Uniquement aux Canaries", soloT: "Uniquement à Tenerife",
+        reg: { MDR: "Madère", SEL: "Selvagens", AZO: "Açores", CVI: "Cap-Vert", NAF: "Afrique du Nord", EU: "Europe", ASO: "Proche-Orient", AFS: "Afrique subsaharienne", ASI: "Reste de l'Asie", AME: "Amériques", OCE: "Océanie" } },
+};
+const ORDEN_ISLAS = "HPGTCFL";
+const ORDEN_REG = ["MDR", "SEL", "AZO", "CVI", "NAF", "EU", "ASO", "AFS", "ASI", "AME", "OCE"];
+
+/* Igual que la opción C del catálogo: las siete islas como círculos y, debajo, dónde más vive. */
+function distribucionHtml(e, cat, idioma) {
+  const D = DIST[idioma];
+  const clave = (s) => s.toLowerCase().split(" ").slice(0, 2).join(" ");
+  const isl = cat.ISLAS[e.cientifico.toLowerCase()] || cat.ISLAS[clave(e.cientifico)] || "";
+  const mundo = cat.MUNDO[e.cientifico.toLowerCase()] || cat.MUNDO[clave(e.cientifico)];
+  const est = e.estatus || [];
+  const endemica = est.includes("endemica-canaria") || est.includes("endemica-tenerife");
+  let h = "";
+  if (isl) h += `<div class="fila-dist"><span class="et">${D.islas}</span>${[...ORDEN_ISLAS].map((c) => `<span class="isla${isl.includes(c) ? " si" : ""}">${c}</span>`).join("")}</div>`;
+  if (endemica) h += `<div class="fila-dist"><span class="et">${D.fuera}</span><span class="region solo">${est.includes("endemica-tenerife") ? D.soloT : D.soloC}</span></div>`;
+  else if (mundo?.regiones?.length) h += `<div class="fila-dist"><span class="et">${est.includes("introducida") ? D.origen : D.fuera}</span>${ORDEN_REG.filter((r) => mundo.regiones.includes(r)).map((r) => `<span class="region">${D.reg[r]}</span>`).join("")}</div>`;
+  return h ? `<div class="distribucion">${h}</div>` : "";
+}
+
 /* «(c) pepeyoda, some rights reserved (CC BY-NC)» → «pepeyoda» */
 function autoria(credito) {
   const m = credito.match(/^\(c\)\s*(.+?),\s*(some|all) rights reserved/i);
@@ -183,6 +219,7 @@ function tarjeta(e, foto, nombre, cat, idioma, T, tipo) {
     ${nombre ? `<h2>${esc(nombre)}</h2>
     <p class="cientifico">${esc(e.cientifico)}</p>` : `<h2 class="solo-cientifico">${esc(e.cientifico)}</h2>`}
     <p class="chips">${chips}</p>
+    ${distribucionHtml(e, cat, idioma)}
     <p class="credito"><a href="${url}">${T.foto}: ${autor ? esc(autor) : T.dominio} · ${LICENCIAS[foto.licencia] || foto.licencia} · iNaturalist</a></p>
   </figcaption>
 </figure>`;
@@ -201,19 +238,19 @@ function pagina({ T, titulo, subtitulo, fichas, n, total, pie }) {
 }
 
 /* La foto tiene siempre la misma altura (ALTO_FOTO) en todas las fichas y páginas. */
-const ALTO_FOTO = "45mm"; /* casi 4:3 apaisado: así no se cortan colas ni cabezas */
+const ALTO_FOTO = "35mm"; /* casi 4:3 apaisado: así no se cortan colas ni cabezas */
 const CSS = `
 @page { size: A4 landscape; margin: 0; }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif; color: #2b2620; background: #fffdf8; }
 .pagina { width: 297mm; height: 210mm; padding: 8mm 10mm 7mm; display: flex; flex-direction: column; page-break-after: always; overflow: hidden; }
-.cabecera { display: flex; align-items: center; gap: 6mm; height: 17mm; margin-bottom: 4mm; }
+.cabecera { display: flex; align-items: center; gap: 6mm; height: 15mm; margin-bottom: 3mm; }
 .cabecera .logo { height: 17mm; } /* versión sin fondo blanco del logo */
 .cabecera h1 { font-size: 22pt; letter-spacing: .01em; color: #2e7d5b; }
 .cabecera.corta h1 { font-size: 15pt; }
 .cabecera p { font-size: 9.5pt; color: #6f655a; max-width: 200mm; }
-.rejilla { flex: 1; display: grid; grid-template-columns: repeat(var(--columnas), 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4mm; min-height: 0; }
+.rejilla { flex: 1; display: grid; grid-template-columns: repeat(var(--columnas), 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3.5mm; min-height: 0; }
 .ficha { display: flex; flex-direction: column; background: #fff; border: .3mm solid #ddd3c3; border-radius: 3mm; overflow: hidden; min-height: 0; }
 .foto { height: ${ALTO_FOTO}; flex: none; background: #eee6d8; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -221,7 +258,7 @@ body { font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif; colo
 .foto.entera img { position: absolute; inset: 0; object-fit: contain; }
 .foto.entera img.fondo { object-fit: cover; filter: blur(3mm) saturate(.8) brightness(1.05); transform: scale(1.15); }
 figcaption { flex: 1; display: flex; flex-direction: column; padding: 2mm 2.5mm 1.8mm; }
-h2 { font-size: 11.5pt; line-height: 1.15; }
+h2 { font-size: 10.5pt; line-height: 1.12; }
 .tipo { font-size: 6.5pt; text-transform: uppercase; letter-spacing: .06em; color: #2e7d5b; font-weight: 700; margin-bottom: .6mm; }
 h2.solo-cientifico { font-style: italic; }
 .cientifico { font-style: italic; font-size: 8.5pt; color: #6f655a; margin-top: .4mm; }
@@ -230,14 +267,21 @@ h2.solo-cientifico { font-style: italic; }
 .chip.endemica { background: #2e7d5b; color: #fff; }
 .chip.amenaza { background: #b5562b; color: #fff; }
 .chip.protegida { box-shadow: inset 0 0 0 .4mm #b5562b; color: #8b421e; font-weight: 600; }
+.distribucion { margin-top: 1.3mm; padding-top: 1mm; border-top: .2mm solid #ece4d6; display: grid; gap: .9mm; }
+.fila-dist { display: flex; flex-wrap: wrap; align-items: center; gap: .6mm; }
+.fila-dist .et { font-size: 5.6pt; text-transform: uppercase; letter-spacing: .05em; color: #8a7f72; min-width: 9mm; }
+.fila-dist .isla { width: 3.4mm; height: 3.4mm; border-radius: 50%; border: .2mm solid #cfc4b2; color: #a59a8c; font-size: 5.2pt; font-weight: 700; display: inline-grid; place-items: center; }
+.fila-dist .isla.si { background: #2e7d5b; border-color: #2e7d5b; color: #fff; }
+.fila-dist .region { font-size: 5.3pt; padding: .1mm 1mm; border-radius: 2mm; background: #e7f0f1; border: .2mm solid #b9d2d6; color: #2f4f55; }
+.fila-dist .region.solo { background: #f6ecd2; border-color: #e2c98a; color: #5e4a17; }
 .credito { margin-top: auto; padding-top: 1mm; font-size: 5.8pt; color: #8a7f72; }
 .credito a { color: inherit; text-decoration: none; }
 .nota { background: #fff; border: .3mm solid #ddd3c3; border-radius: 3mm; padding: 2.5mm; font-size: 6.8pt; overflow: hidden; min-height: 0; line-height: 1.4; color: #4b4239; display: flex; flex-direction: column; gap: 2mm; }
-.nota h3 { font-size: 10pt; color: #2e7d5b; margin-bottom: 2mm; }
+.nota h3 { font-size: 9.5pt; color: #2e7d5b; margin-bottom: 1.2mm; }
 .nota .qr { display: block; text-decoration: none; text-align: center; }
-.nota .qr img { width: 26mm; height: 26mm; display: block; margin: 0 auto; }
+.nota .qr img { width: 21mm; height: 21mm; display: block; margin: 0 auto; }
 .nota p { text-align: center; }
-.nota .pequena { margin-top: auto; font-size: 5.4pt; line-height: 1.35; text-align: left; color: #6f655a; }
+.nota .pequena { margin-top: auto; font-size: 5pt; line-height: 1.35; text-align: left; color: #6f655a; }
 .nota a { color: #b5562b; }
 footer { display: flex; justify-content: space-between; align-items: center; margin-top: 3mm; font-size: 7pt; color: #a59a8c; }
 footer .gd { display: flex; align-items: center; gap: 1.5mm; }
@@ -263,7 +307,7 @@ async function generar({ base, titulos, ids, porPagina, tipos }) {
     const nota = `<div class="nota">
       <a class="qr" href="${URL_CATALOGO}"><h3>${T.catalogoT}</h3><img src="${path.join(__dirname, "qr-catalogo.svg")}" alt=""></a>
       <p>${T.catalogo}<br><a href="${URL_CATALOGO}">sanblasreservaambiental.org/<wbr>materiales/catalogo</a></p>
-      <p class="pequena">${T.fotos} ${T.inat}</p>
+      <p class="pequena"><b>${DIST[idioma].islas}:</b> H El Hierro · P La Palma · G La Gomera · T ${idioma === "de" ? "Teneriffa" : "Tenerife"} · C Gran Canaria · F Fuerteventura · L Lanzarote. ${DIST[idioma].fuenteDist}<br>${T.fotos} ${T.inat}</p>
     </div>`;
     /* La casilla del QR cuenta como una ficha más y va siempre en la última casilla. */
     const casillas = [...fichas, nota];
@@ -276,6 +320,10 @@ ${paginas.map((f, i) => pagina({ T, titulo, subtitulo, fichas: f, n: i + 1, tota
     fs.writeFileSync(temporal, html);
     const p = await navegador.newPage();
     await p.goto("file://" + temporal, { waitUntil: "networkidle" });
+    /* Aviso si algún texto no cabe en su ficha. */
+    const desbordes = await p.evaluate(() => [...document.querySelectorAll(".ficha, .nota")]
+      .filter((f) => f.scrollHeight > f.clientHeight + 1).map((f) => f.querySelector("h2, h3")?.textContent));
+    if (desbordes.length) console.warn(`  ¡No cabe! (${idioma}):`, desbordes.join(", "));
     const salida = path.join(RAIZ, "guias", `${base}-${idioma}.pdf`);
     await p.pdf({ path: salida, preferCSSPageSize: true, printBackground: true });
     await p.close();
