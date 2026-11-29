@@ -33,8 +33,6 @@ const DESDE_INAT = {
   "lagarto-tizon": "Gallotia galloti",
   "perenquen": "Tarentola delalandii",
   "conejo": "Oryctolagus cuniculus",
-  "curruca-tomillera": "Curruca conspicillata",
-  "gorrion-moruno": "Passer hispaniolensis",
 };
 
 /* Especies recién añadidas al catálogo que aún no están en esta copia de datos-inat.js.
@@ -251,13 +249,12 @@ const VERTEBRADOS = ["lagarto-tizon", "perenquen", "conejo",
   "tarro-canelo", "garceta-comun", "alpispa",
   "alcaudon-real", "garza-real", "bisbita-caminero", "cernicalo", "gaviota-sombria",
   "gallineta-comun", "vencejo-unicolor", "tabobo", "cuervo-canario",
-  "paloma-bravia", "tortola-turca", "perdiz-moruna", "pardela-pichoneta",
-  "curruca-tomillera", "gorrion-moruno"];
+  "paloma-bravia", "tortola-turca", "perdiz-moruna", "pardela-pichoneta"];
 
 generar({
   base: "guia-vertebrados-san-blas",
   ids: VERTEBRADOS,
-  porPagina: 12, /* 6 columnas × 2 filas: hasta 23 especies y el QR en 2 páginas */
+  porPagina: 10, /* 5 columnas × 2 filas: 19 especies y el QR en una hoja A4 por las dos caras */
   titulos: {
     es: ["Vertebrados de San Blas", "Reptiles, mamíferos y aves que se pueden ver de día en la Reserva y su entorno."],
     en: ["Vertebrates of San Blas", "Reptiles, mammals and birds you can see by day in the Reserve and its surroundings."],
