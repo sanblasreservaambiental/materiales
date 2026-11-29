@@ -112,6 +112,7 @@ const ESTATUS_EXTRA = {
   "residente":           { nl: "Standvogel",                  fr: "Sédentaire" },
   "invernante":          { nl: "Wintergast en doortrekker",   fr: "Hivernant et migrateur" },
   "estival":             { nl: "Zomergast",                   fr: "Estivant" },
+  "toxica":              { nl: "Giftig melksap",              fr: "Latex toxique" },
   "invasora":            { nl: "Invasief",                    fr: "Envahissante" },
   "protegida":           { nl: "Beschermd",                   fr: "Protégée" },
   "ceea-vu":             { nl: "Kwetsbaar (Spaanse rode lijst)", fr: "Vulnérable (liste rouge espagnole)" },
@@ -185,7 +186,7 @@ const fecha = (iso) => iso.split("-").reverse().join("-");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 /* Estatus que se muestran en la guía (los demás son internos del catálogo). */
-const MOSTRAR = ["endemica-tenerife", "endemica-canaria", "endemica-macaro", "subespecie-endemica", "nativa", "introducida", "residente", "invernante", "estival", "invasora", "protegida"];
+const MOSTRAR = ["endemica-tenerife", "endemica-canaria", "endemica-macaro", "subespecie-endemica", "nativa", "introducida", "residente", "invernante", "estival", "invasora", "toxica", "protegida"];
 const RESALTAR = new Set(["endemica-tenerife", "endemica-canaria", "endemica-macaro", "subespecie-endemica"]);
 
 function etiqueta(cat, k, idioma) {
@@ -208,7 +209,7 @@ function tarjeta(e, foto, nombre, cat, idioma, T, tipo) {
   if (cons.uicn) estatus.push("uicn-" + cons.uicn);
   if (cons.protegida && !estatus.includes("protegida")) estatus.push("protegida");
   const chips = estatus
-    .map((k) => `<span class="chip${RESALTAR.has(k) ? " endemica" : ""}${/uicn|ceea/.test(k) ? " amenaza" : ""}${k === "protegida" ? " protegida" : ""}">${esc(etiqueta(cat, k, idioma))}</span>`)
+    .map((k) => `<span class="chip${RESALTAR.has(k) ? " endemica" : ""}${/uicn|ceea/.test(k) ? " amenaza" : ""}${k === "protegida" ? " protegida" : ""}${k === "toxica" ? " toxica" : ""}">${esc(etiqueta(cat, k, idioma))}</span>`)
     .join("");
   const url = `https://www.inaturalist.org/photos/${foto.fotoId}`;
   const autor = autoria(foto.credito);
@@ -266,6 +267,7 @@ h2.solo-cientifico { font-style: italic; }
 .chip { font-size: 6.4pt; padding: .3mm 1.4mm; border-radius: 2mm; background: #efe8dc; color: #4b4239; }
 .chip.endemica { background: #2e7d5b; color: #fff; }
 .chip.amenaza { background: #b5562b; color: #fff; }
+.chip.toxica { background: #fbe9e0; color: #8b421e; }
 .chip.protegida { box-shadow: inset 0 0 0 .4mm #b5562b; color: #8b421e; font-weight: 600; }
 .distribucion { margin-top: 1.3mm; padding-top: 1mm; border-top: .2mm solid #ece4d6; display: grid; gap: .9mm; }
 .fila-dist { display: flex; flex-wrap: wrap; align-items: center; gap: .6mm; }
@@ -350,7 +352,21 @@ const INSECTOS = {
   "hormiga-carpintera": "hormiga", "ischiodon": "sirfido",
 };
 
+const PLANTAS = ["tabaiba-dulce", "tabaiba-amarga", "cardon", "cardoncillo-gris", "balo",
+  "verode", "salado-blanco", "aulaga", "espina-santa", "magarza", "cornical", "barrilla"];
+
 const GUIAS = [{
+  base: "guia-plantas-san-blas",
+  ids: PLANTAS,
+  porPagina: 10,
+  titulos: {
+    es: ["Plantas de San Blas", "Las plantas del cardonal-tabaibal que se pueden reconocer en la Reserva y su entorno."],
+    en: ["Plants of San Blas", "The plants of the spurge scrubland that you can recognise in the Reserve and its surroundings."],
+    de: ["Pflanzen von San Blas", "Die Pflanzen des Wolfsmilch-Buschlands, die man im Reservat und seiner Umgebung erkennen kann."],
+    nl: ["Planten van San Blas", "De planten van het wolfsmelkstruweel die je in het reservaat en de omgeving kunt herkennen."],
+    fr: ["Plantes de San Blas", "Les plantes du matorral à euphorbes que l'on peut reconnaître dans la Réserve et ses environs."],
+  },
+}, {
   base: "guia-vertebrados-san-blas",
   ids: VERTEBRADOS,
   porPagina: 10, /* 5 columnas × 2 filas: 19 especies y el QR en una hoja A4 por las dos caras */
