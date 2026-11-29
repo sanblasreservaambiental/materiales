@@ -32,8 +32,6 @@ function cargarCatalogo() {
 const DESDE_INAT = {
   "lagarto-tizon": "Gallotia galloti",
   "perenquen": "Tarentola delalandii",
-  "tortuga-verde": "Chelonia mydas",
-  "vieja": "Sparisoma cretense",
   "conejo": "Oryctolagus cuniculus",
 };
 
@@ -244,25 +242,24 @@ ${paginas.map((f, i) => pagina({ T, titulo, subtitulo, fichas: f, n: i + 1, tota
   await navegador.close();
 }
 
-/* Guía de vertebrados: reptiles y mamíferos, aves y, al final, la vida marina de la costa.
+/* Guía de vertebrados: reptiles y mamíferos, y después las aves. Sin especies marinas: la reserva no llega al mar.
    Solo lo que se puede ver de día en la visita: sin zarapito ni ánade azulón (casi nunca se ven)
    ni búho chico (nocturno); siguen en el catálogo. */
 const VERTEBRADOS = ["lagarto-tizon", "perenquen", "conejo",
   "tarro-canelo", "garceta-comun", "alpispa",
   "alcaudon-real", "garza-real", "bisbita-caminero", "cernicalo", "gaviota-sombria",
   "gallineta-comun", "vencejo-unicolor", "tabobo", "cuervo-canario",
-  "paloma-bravia", "tortola-turca", "perdiz-moruna", "pardela-pichoneta",
-  "tortuga-verde", "vieja"];
+  "paloma-bravia", "tortola-turca", "perdiz-moruna", "pardela-pichoneta"];
 
 generar({
   base: "guia-vertebrados-san-blas",
   ids: VERTEBRADOS,
-  porPagina: 12, /* 6 columnas × 2 filas: caben 22 especies y el QR en 2 páginas */
+  porPagina: 10, /* 5 columnas × 2 filas: 19 especies y el QR en 2 páginas */
   titulos: {
-    es: ["Vertebrados de San Blas", "Reptiles, mamíferos, aves y peces que se pueden ver en la Reserva y su entorno, del barranco al mar."],
-    en: ["Vertebrates of San Blas", "Reptiles, mammals, birds and fish you can see in the Reserve and its surroundings, from the ravine to the sea."],
-    de: ["Wirbeltiere von San Blas", "Reptilien, Säugetiere, Vögel und Fische im Reservat und seiner Umgebung – von der Schlucht bis zum Meer."],
-    nl: ["Gewervelden van San Blas", "Reptielen, zoogdieren, vogels en vissen in het reservaat en de omgeving, van de kloof tot aan de zee."],
-    fr: ["Vertébrés de San Blas", "Reptiles, mammifères, oiseaux et poissons à observer dans la Réserve et ses environs, du ravin jusqu'à la mer."],
+    es: ["Vertebrados de San Blas", "Reptiles, mamíferos y aves que se pueden ver de día en la Reserva y su entorno."],
+    en: ["Vertebrates of San Blas", "Reptiles, mammals and birds you can see by day in the Reserve and its surroundings."],
+    de: ["Wirbeltiere von San Blas", "Reptilien, Säugetiere und Vögel, die man tagsüber im Reservat und seiner Umgebung sehen kann."],
+    nl: ["Gewervelden van San Blas", "Reptielen, zoogdieren en vogels die je overdag in het reservaat en de omgeving kunt zien."],
+    fr: ["Vertébrés de San Blas", "Reptiles, mammifères et oiseaux à observer de jour dans la Réserve et ses environs."],
   },
 }).catch((e) => { console.error(e); process.exit(1); });
