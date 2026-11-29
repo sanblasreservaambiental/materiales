@@ -113,7 +113,7 @@ function tarjeta(e, foto, nombre, cat, idioma, T) {
   if (cons.uicn) estatus.push("uicn-" + cons.uicn);
   if (cons.protegida && !estatus.includes("protegida")) estatus.push("protegida");
   const chips = estatus
-    .map((k) => `<span class="chip${RESALTAR.has(k) ? " endemica" : ""}${/uicn|ceea/.test(k) ? " amenaza" : ""}">${esc(etiqueta(cat, k, idioma))}</span>`)
+    .map((k) => `<span class="chip${RESALTAR.has(k) ? " endemica" : ""}${/uicn|ceea/.test(k) ? " amenaza" : ""}${k === "protegida" ? " protegida" : ""}">${esc(etiqueta(cat, k, idioma))}</span>`)
     .join("");
   const url = `https://www.inaturalist.org/photos/${foto.fotoId}`;
   const autor = autoria(foto.credito);
@@ -164,6 +164,7 @@ h2 { font-size: 11pt; line-height: 1.15; }
 .chip { font-size: 6.4pt; padding: .3mm 1.4mm; border-radius: 2mm; background: #efe8dc; color: #4b4239; }
 .chip.endemica { background: #2e7d5b; color: #fff; }
 .chip.amenaza { background: #b5562b; color: #fff; }
+.chip.protegida { box-shadow: inset 0 0 0 .4mm #b5562b; color: #8b421e; font-weight: 600; }
 .credito { margin-top: auto; padding-top: 1mm; font-size: 5.8pt; color: #8a7f72; }
 .credito a { color: inherit; text-decoration: none; }
 .nota { background: #fff; border: .3mm solid #ddd3c3; border-radius: 3mm; padding: 3mm; font-size: 7.4pt; line-height: 1.4; color: #4b4239; display: flex; flex-direction: column; gap: 2mm; }
