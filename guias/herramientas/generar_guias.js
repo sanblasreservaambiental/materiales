@@ -40,7 +40,7 @@ const DESDE_INAT = {
 /* Especies recién añadidas al catálogo que aún no están en esta copia de datos-inat.js.
    Se pueden borrar de aquí cuando la copia del catálogo esté al día. */
 const PROVISIONALES = {
-  "conejo": { cientifico: "Oryctolagus cuniculus", nombre: { es: "Conejo", en: "European Rabbit", de: "Wildkaninchen" }, estatus: ["introducida", "invasora"] },
+  "conejo": { cientifico: "Oryctolagus cuniculus", nombre: { es: "Conejo europeo", en: "European Rabbit", de: "Wildkaninchen" }, estatus: ["introducida", "invasora"] },
 };
 
 function buscarEspecie(cat, id) {
