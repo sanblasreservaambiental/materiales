@@ -6,7 +6,7 @@
  * Datos: nombres (es, en, de), estatus y conservación salen de catalogo/datos.js
  * (el catálogo es la fuente). Nombres en neerlandés y francés: guias/herramientas/nombres.tsv
  * (iNaturalist). Fotos: guias/herramientas/fotos.tsv (id, foto_id, ext, licencia,
- * crédito), descargadas en tamaño «large» de iNaturalist en guias/fotos/{id}.jpg.
+ * crédito y, opcional, encuadre como object-position de CSS para que el animal no salga cortado), descargadas en tamaño «large» de iNaturalist en guias/fotos/{id}.jpg.
  * Solo se usan fotos con licencia libre (CC0, CC BY, CC BY-NC…), con autor,
  * licencia y enlace a la original.
  */
@@ -58,7 +58,7 @@ function leerTsv(archivo) {
 
 function cargarFotos() {
   const fotos = {};
-  for (const [id, fotoId, , licencia, credito] of leerTsv("fotos.tsv")) fotos[id] = { fotoId, licencia, credito };
+  for (const [id, fotoId, , licencia, credito, encuadre] of leerTsv("fotos.tsv")) fotos[id] = { fotoId, licencia, credito, encuadre };
   return fotos;
 }
 
@@ -143,7 +143,7 @@ function tarjeta(e, foto, nombre, cat, idioma, T) {
   const url = `https://www.inaturalist.org/photos/${foto.fotoId}`;
   const autor = autoria(foto.credito);
   return `<figure class="ficha">
-  <div class="foto"><img src="${path.join(RAIZ, "guias/fotos", e.id + ".jpg")}" alt=""></div>
+  <div class="foto"><img src="${path.join(RAIZ, "guias/fotos", e.id + ".jpg")}" alt=""${foto.encuadre ? ` style="object-position: ${foto.encuadre}"` : ""}></div>
   <figcaption>
     <h2>${esc(nombre)}</h2>
     <p class="cientifico">${esc(e.cientifico)}</p>
