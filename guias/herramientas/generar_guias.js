@@ -33,6 +33,33 @@ const DESDE_INAT = {
   "lagarto-tizon": "Gallotia galloti",
   "perenquen": "Tarentola delalandii",
   "conejo": "Oryctolagus cuniculus",
+  "azulillo-austral": "Ischnura senegalensis",
+  "vigilante-escarlata": "Crocothemis erythraea",
+  "alguacil-comun": "Sympetrum fonscolombii",
+  "emperador-errante": "Anax ephippiger",
+  "emperador-pardo": "Anax parthenope",
+  "centinela-esbelta": "Orthetrum chrysostigma",
+  "blanquiverdosa": "Pontia daplidice",
+  "sphingonotus": "Sphingonotus rubescens",
+  "pimelia": "Pimelia canariensis",
+  "colletes": "Colletes moricei",
+  "leptochilus": "Leptochilus cruentatus",
+  "avispa-lobo": "Philanthus triangulum",
+  "hormiga-carpintera": "Camponotus feae",
+  "ischiodon": "Ischiodon aegyptius",
+};
+
+/* Qué clase de insecto es, para que el alumnado lo reconozca aunque no tenga nombre común. */
+const TIPOS = {
+  caballito:   { es: "Caballito del diablo", en: "Damselfly",   de: "Kleinlibelle",  nl: "Waterjuffer", fr: "Demoiselle" },
+  libelula:    { es: "Libélula",             en: "Dragonfly",   de: "Großlibelle",   nl: "Libel",       fr: "Libellule" },
+  mariposa:    { es: "Mariposa",             en: "Butterfly",   de: "Schmetterling", nl: "Vlinder",     fr: "Papillon" },
+  saltamontes: { es: "Saltamontes",          en: "Grasshopper", de: "Heuschrecke",   nl: "Sprinkhaan",  fr: "Criquet" },
+  escarabajo:  { es: "Escarabajo",           en: "Beetle",      de: "Käfer",         nl: "Kever",       fr: "Coléoptère" },
+  abeja:       { es: "Abeja",                en: "Bee",         de: "Biene",         nl: "Bij",         fr: "Abeille" },
+  avispa:      { es: "Avispa",               en: "Wasp",        de: "Wespe",         nl: "Wesp",        fr: "Guêpe" },
+  hormiga:     { es: "Hormiga",              en: "Ant",         de: "Ameise",        nl: "Mier",        fr: "Fourmi" },
+  sirfido:     { es: "Mosca de las flores",  en: "Hoverfly",    de: "Schwebfliege",  nl: "Zweefvlieg",  fr: "Syrphe" },
 };
 
 /* Especies recién añadidas al catálogo que aún no están en esta copia de datos-inat.js.
@@ -62,7 +89,8 @@ function cargarFotos() {
 
 function cargarNombres() {
   const nombres = {};
-  for (const [id, nl, fr] of leerTsv("nombres.tsv")) nombres[id] = { nl, fr };
+  /* Columnas: id, nl, fr y, opcionales, en y de cuando el catálogo no los trae. */
+  for (const [id, nl, fr, en, de] of leerTsv("nombres.tsv")) nombres[id] = { nl, fr, en, de };
   return nombres;
 }
 
@@ -129,7 +157,7 @@ function etiqueta(cat, k, idioma) {
   return cat.ESTATUS[k][idioma].replace(" (Catálogo Español de Especies Amenazadas)", " (CEEA)");
 }
 
-function tarjeta(e, foto, nombre, cat, idioma, T) {
+function tarjeta(e, foto, nombre, cat, idioma, T, tipo) {
   const cons = cat.CONSERVACION[e.cientifico.toLowerCase()] || {};
   const estatus = MOSTRAR.filter((k) => e.estatus.includes(k));
   if (cons.ceea === "vu") estatus.push("ceea-vu");
@@ -143,8 +171,9 @@ function tarjeta(e, foto, nombre, cat, idioma, T) {
   return `<figure class="ficha">
   <div class="foto"><img src="${path.join(RAIZ, "guias/fotos", e.id + ".jpg")}" alt=""${foto.encuadre ? ` style="object-position: ${foto.encuadre}"` : ""}></div>
   <figcaption>
-    <h2>${esc(nombre)}</h2>
-    <p class="cientifico">${esc(e.cientifico)}</p>
+    ${tipo ? `<p class="tipo">${esc(tipo)}</p>` : ""}
+    ${nombre ? `<h2>${esc(nombre)}</h2>
+    <p class="cientifico">${esc(e.cientifico)}</p>` : `<h2 class="solo-cientifico">${esc(e.cientifico)}</h2>`}
     <p class="chips">${chips}</p>
     <p class="credito"><a href="${url}">${T.foto}: ${autor ? esc(autor) : T.dominio} · ${LICENCIAS[foto.licencia] || foto.licencia} · iNaturalist</a></p>
   </figcaption>
@@ -182,6 +211,8 @@ body { font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif; colo
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 figcaption { flex: 1; display: flex; flex-direction: column; padding: 2mm 2.5mm 1.8mm; }
 h2 { font-size: 11.5pt; line-height: 1.15; }
+.tipo { font-size: 6.5pt; text-transform: uppercase; letter-spacing: .06em; color: #2e7d5b; font-weight: 700; margin-bottom: .6mm; }
+h2.solo-cientifico { font-style: italic; }
 .cientifico { font-style: italic; font-size: 8.5pt; color: #6f655a; margin-top: .4mm; }
 .chips { margin-top: 1.2mm; display: flex; flex-wrap: wrap; gap: .8mm; }
 .chip { font-size: 6.4pt; padding: .3mm 1.4mm; border-radius: 2mm; background: #efe8dc; color: #4b4239; }
@@ -202,7 +233,7 @@ footer .gd { display: flex; align-items: center; gap: 1.5mm; }
 footer .gd img { height: 3.2mm; opacity: .7; }
 `;
 
-async function generar({ base, titulos, ids, porPagina }) {
+async function generar({ base, titulos, ids, porPagina, tipos }) {
   const cat = cargarCatalogo();
   const fotos = cargarFotos();
   const nombresExtra = cargarNombres();
@@ -213,9 +244,10 @@ async function generar({ base, titulos, ids, porPagina }) {
     const [titulo, subtitulo] = titulos[idioma];
     const fichas = especies.map((e) => {
       if (!fotos[e.id]) throw new Error("Falta la foto de iNaturalist de " + e.id);
-      const nombre = (idioma === "nl" || idioma === "fr") ? nombresExtra[e.id]?.[idioma] : e.nombre[idioma];
-      if (!nombre) throw new Error(`Falta el nombre en «${idioma}» de ${e.id}`);
-      return tarjeta(e, fotos[e.id], nombre, cat, idioma, T);
+      /* Si no hay nombre común en ese idioma, la ficha usa el científico como título. */
+      const nombre = nombresExtra[e.id]?.[idioma] || (idioma !== "nl" && idioma !== "fr" ? e.nombre?.[idioma] : "") || "";
+      if (!nombre && !tipos) throw new Error(`Falta el nombre en «${idioma}» de ${e.id}`);
+      return tarjeta(e, fotos[e.id], nombre, cat, idioma, T, tipos && TIPOS[tipos[e.id]][idioma]);
     });
     const nota = `<div class="nota">
       <a class="qr" href="${URL_CATALOGO}"><h3>${T.catalogoT}</h3><img src="${path.join(__dirname, "qr-catalogo.svg")}" alt=""></a>
@@ -251,7 +283,15 @@ const VERTEBRADOS = ["lagarto-tizon", "perenquen", "conejo",
   "gallineta-comun", "vencejo-unicolor", "tabobo", "cuervo-canario",
   "paloma-bravia", "tortola-turca", "perdiz-moruna", "pardela-pichoneta"];
 
-generar({
+const INSECTOS = {
+  "azulillo-austral": "caballito", "vigilante-escarlata": "libelula", "alguacil-comun": "libelula",
+  "emperador-errante": "libelula", "emperador-pardo": "libelula", "centinela-esbelta": "libelula",
+  "blanquiverdosa": "mariposa", "sphingonotus": "saltamontes", "pimelia": "escarabajo",
+  "colletes": "abeja", "leptochilus": "avispa", "avispa-lobo": "avispa",
+  "hormiga-carpintera": "hormiga", "ischiodon": "sirfido",
+};
+
+const GUIAS = [{
   base: "guia-vertebrados-san-blas",
   ids: VERTEBRADOS,
   porPagina: 10, /* 5 columnas × 2 filas: 19 especies y el QR en una hoja A4 por las dos caras */
@@ -262,4 +302,19 @@ generar({
     nl: ["Gewervelden van San Blas", "Reptielen, zoogdieren en vogels die je overdag in het reservaat en de omgeving kunt zien."],
     fr: ["Vertébrés de San Blas", "Reptiles, mammifères et oiseaux à observer de jour dans la Réserve et ses environs."],
   },
-}).catch((e) => { console.error(e); process.exit(1); });
+}, {
+  base: "guia-insectos-san-blas",
+  ids: Object.keys(INSECTOS),
+  tipos: INSECTOS,
+  porPagina: 10,
+  titulos: {
+    es: ["Insectos de San Blas", "Libélulas, mariposas, abejas, avispas y otros insectos observados en la Reserva y su entorno."],
+    en: ["Insects of San Blas", "Dragonflies, butterflies, bees, wasps and other insects recorded in the Reserve and its surroundings."],
+    de: ["Insekten von San Blas", "Libellen, Schmetterlinge, Bienen, Wespen und andere Insekten, die im Reservat und seiner Umgebung beobachtet wurden."],
+    nl: ["Insecten van San Blas", "Libellen, vlinders, bijen, wespen en andere insecten die in het reservaat en de omgeving zijn waargenomen."],
+    fr: ["Insectes de San Blas", "Libellules, papillons, abeilles, guêpes et autres insectes observés dans la Réserve et ses environs."],
+  },
+}];
+
+(async () => { for (const g of GUIAS) await generar(g); })()
+  .catch((e) => { console.error(e); process.exit(1); });
