@@ -131,7 +131,7 @@ function tarjeta(e, foto, nombre, cat, idioma, T) {
 function pagina({ T, titulo, subtitulo, fichas, n, total, pie }) {
   return `<section class="pagina">
   <header class="cabecera${n > 1 ? " corta" : ""}">
-    <img class="logo" src="${path.join(RAIZ, "marca/logo-reserva.png")}" alt="San Blas Reserva Ambiental">
+    <img class="logo" src="${path.join(RAIZ, "marca/logo-reserva-transparente.png")}" alt="San Blas Reserva Ambiental">
     <div><h1>${titulo}</h1>${n === 1 ? `<p>${subtitulo}</p>` : ""}</div>
   </header>
   <div class="rejilla">${fichas.join("\n")}${pie || ""}</div>
@@ -149,7 +149,7 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif; color: #2b2620; background: #fffdf8; }
 .pagina { width: 297mm; height: 210mm; padding: 8mm 10mm 7mm; display: flex; flex-direction: column; page-break-after: always; overflow: hidden; }
 .cabecera { display: flex; align-items: center; gap: 6mm; height: 17mm; margin-bottom: 4mm; }
-.cabecera .logo { height: 17mm; }
+.cabecera .logo { height: 17mm; } /* versión sin fondo blanco del logo */
 .cabecera h1 { font-size: 22pt; letter-spacing: .01em; color: #2e7d5b; }
 .cabecera.corta h1 { font-size: 15pt; }
 .cabecera p { font-size: 9.5pt; color: #6f655a; max-width: 200mm; }
