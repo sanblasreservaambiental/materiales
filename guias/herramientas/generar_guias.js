@@ -157,6 +157,14 @@ function etiqueta(cat, k, idioma) {
   return cat.ESTATUS[k][idioma].replace(" (Catálogo Español de Especies Amenazadas)", " (CEEA)");
 }
 
+/* encuadre: vacío = recorte centrado; «entera» = foto completa sobre un fondo
+   difuminado de la misma foto (para animales alargados); otro valor = object-position. */
+function fotoHtml(id, encuadre) {
+  const src = path.join(RAIZ, "guias/fotos", id + ".jpg");
+  if (encuadre === "entera") return `<div class="foto entera"><img class="fondo" src="${src}" alt=""><img src="${src}" alt=""></div>`;
+  return `<div class="foto"><img src="${src}" alt=""${encuadre ? ` style="object-position: ${encuadre}"` : ""}></div>`;
+}
+
 function tarjeta(e, foto, nombre, cat, idioma, T, tipo) {
   const cons = cat.CONSERVACION[e.cientifico.toLowerCase()] || {};
   const estatus = MOSTRAR.filter((k) => e.estatus.includes(k));
@@ -169,7 +177,7 @@ function tarjeta(e, foto, nombre, cat, idioma, T, tipo) {
   const url = `https://www.inaturalist.org/photos/${foto.fotoId}`;
   const autor = autoria(foto.credito);
   return `<figure class="ficha">
-  <div class="foto"><img src="${path.join(RAIZ, "guias/fotos", e.id + ".jpg")}" alt=""${foto.encuadre ? ` style="object-position: ${foto.encuadre}"` : ""}></div>
+  ${fotoHtml(e.id, foto.encuadre)}
   <figcaption>
     ${tipo ? `<p class="tipo">${esc(tipo)}</p>` : ""}
     ${nombre ? `<h2>${esc(nombre)}</h2>
@@ -209,6 +217,9 @@ body { font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif; colo
 .ficha { display: flex; flex-direction: column; background: #fff; border: .3mm solid #ddd3c3; border-radius: 3mm; overflow: hidden; min-height: 0; }
 .foto { height: ${ALTO_FOTO}; flex: none; background: #eee6d8; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto.entera { position: relative; overflow: hidden; }
+.foto.entera img { position: absolute; inset: 0; object-fit: contain; }
+.foto.entera img.fondo { object-fit: cover; filter: blur(3mm) saturate(.8) brightness(1.05); transform: scale(1.15); }
 figcaption { flex: 1; display: flex; flex-direction: column; padding: 2mm 2.5mm 1.8mm; }
 h2 { font-size: 11.5pt; line-height: 1.15; }
 .tipo { font-size: 6.5pt; text-transform: uppercase; letter-spacing: .06em; color: #2e7d5b; font-weight: 700; margin-bottom: .6mm; }
