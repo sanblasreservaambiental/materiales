@@ -89,8 +89,8 @@ function cargarFotos() {
 
 function cargarNombres() {
   const nombres = {};
-  /* Columnas: id, nl, fr y, opcionales, en y de cuando el catálogo no los trae. */
-  for (const [id, nl, fr, en, de] of leerTsv("nombres.tsv")) nombres[id] = { nl, fr, en, de };
+  /* Columnas: id, nl, fr y, opcionales, en, de y es cuando el catálogo no los trae o hay que corregirlos. */
+  for (const [id, nl, fr, en, de, es] of leerTsv("nombres.tsv")) nombres[id] = { nl, fr, en, de, es };
   return nombres;
 }
 

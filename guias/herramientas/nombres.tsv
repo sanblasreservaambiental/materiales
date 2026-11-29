@@ -1,6 +1,6 @@
 # Nombres comunes en neerlandés y francés (iNaturalist, nombres por idioma del taxón, consultado el 29-11-2026).
 # Español, inglés y alemán salen de catalogo/datos.js.
-# id	nl	fr
+# id	nl	fr	en	de	es (opcionales: en, de y es solo si el catálogo no trae el nombre o hay que corregirlo)
 zarapito-trinador	Regenwulp	Courlis corlieu
 tarro-canelo	Casarca	Tadorne casarca
 garceta-comun	Kleine zilverreiger	Aigrette garzette
@@ -35,5 +35,5 @@ pimelia
 colletes			Morice's Cellophane Bee
 leptochilus		
 avispa-lobo	Bijenwolf	Philanthe apivore
-hormiga-carpintera		
+hormiga-carpintera					Hormigón de tabaibas
 ischiodon			Epauletted Hover Fly
