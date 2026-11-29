@@ -24,7 +24,31 @@ function cargarCatalogo() {
   const ctx = { window: {} };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(RAIZ, "catalogo/datos.js"), "utf8"), ctx);
+  vm.runInContext(fs.readFileSync(path.join(RAIZ, "catalogo/datos-inat.js"), "utf8"), ctx);
   return ctx.window;
+}
+
+/* Especies que en el catálogo solo vienen de iNaturalist (datos-inat.js): id de la guía → nombre científico. */
+const DESDE_INAT = {
+  "lagarto-tizon": "Gallotia galloti",
+  "perenquen": "Tarentola delalandii",
+  "tortuga-verde": "Chelonia mydas",
+  "vieja": "Sparisoma cretense",
+  "conejo": "Oryctolagus cuniculus",
+};
+
+/* Especies recién añadidas al catálogo que aún no están en esta copia de datos-inat.js.
+   Se pueden borrar de aquí cuando la copia del catálogo esté al día. */
+const PROVISIONALES = {
+  "conejo": { cientifico: "Oryctolagus cuniculus", nombre: { es: "Conejo", en: "European Rabbit", de: "Wildkaninchen" }, estatus: ["introducida", "invasora"] },
+};
+
+function buscarEspecie(cat, id) {
+  const propia = cat.ESPECIES.find((e) => e.id === id);
+  if (propia) return propia;
+  const e = DESDE_INAT[id] && (cat.INAT.especies.find((x) => x.cientifico === DESDE_INAT[id]) || PROVISIONALES[id]);
+  if (!e) throw new Error("No está en el catálogo: " + id);
+  return { id, cientifico: e.cientifico, nombre: e.nombre, estatus: e.estatus };
 }
 
 function leerTsv(archivo) {
@@ -57,6 +81,7 @@ const ESTATUS_EXTRA = {
   "residente":           { nl: "Standvogel",                  fr: "Sédentaire" },
   "invernante":          { nl: "Wintergast en doortrekker",   fr: "Hivernant et migrateur" },
   "estival":             { nl: "Zomergast",                   fr: "Estivant" },
+  "invasora":            { nl: "Invasief",                    fr: "Envahissante" },
   "protegida":           { nl: "Beschermd",                   fr: "Protégée" },
   "ceea-vu":             { nl: "Kwetsbaar (Spaanse rode lijst)", fr: "Vulnérable (liste rouge espagnole)" },
   "uicn-cr":             { nl: "Ernstig bedreigd (IUCN)",     fr: "En danger critique (UICN)" },
@@ -98,7 +123,7 @@ const fecha = (iso) => iso.split("-").reverse().join("-");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 /* Estatus que se muestran en la guía (los demás son internos del catálogo). */
-const MOSTRAR = ["endemica-tenerife", "endemica-canaria", "endemica-macaro", "subespecie-endemica", "nativa", "introducida", "residente", "invernante", "estival", "protegida"];
+const MOSTRAR = ["endemica-tenerife", "endemica-canaria", "endemica-macaro", "subespecie-endemica", "nativa", "introducida", "residente", "invernante", "estival", "invasora", "protegida"];
 const RESALTAR = new Set(["endemica-tenerife", "endemica-canaria", "endemica-macaro", "subespecie-endemica"]);
 
 function etiqueta(cat, k, idioma) {
@@ -153,12 +178,12 @@ body { font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif; colo
 .cabecera h1 { font-size: 22pt; letter-spacing: .01em; color: #2e7d5b; }
 .cabecera.corta h1 { font-size: 15pt; }
 .cabecera p { font-size: 9.5pt; color: #6f655a; max-width: 200mm; }
-.rejilla { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr; gap: 4mm; min-height: 0; }
+.rejilla { flex: 1; display: grid; grid-template-columns: repeat(var(--columnas), 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4mm; min-height: 0; }
 .ficha { display: flex; flex-direction: column; background: #fff; border: .3mm solid #ddd3c3; border-radius: 3mm; overflow: hidden; min-height: 0; }
 .foto { height: ${ALTO_FOTO}; flex: none; background: #eee6d8; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 figcaption { flex: 1; display: flex; flex-direction: column; padding: 2mm 2.5mm 1.8mm; }
-h2 { font-size: 11pt; line-height: 1.15; }
+h2 { font-size: 10pt; line-height: 1.15; }
 .cientifico { font-style: italic; font-size: 8.5pt; color: #6f655a; margin-top: .4mm; }
 .chips { margin-top: 1.2mm; display: flex; flex-wrap: wrap; gap: .8mm; }
 .chip { font-size: 6.4pt; padding: .3mm 1.4mm; border-radius: 2mm; background: #efe8dc; color: #4b4239; }
@@ -167,12 +192,12 @@ h2 { font-size: 11pt; line-height: 1.15; }
 .chip.protegida { box-shadow: inset 0 0 0 .4mm #b5562b; color: #8b421e; font-weight: 600; }
 .credito { margin-top: auto; padding-top: 1mm; font-size: 5.8pt; color: #8a7f72; }
 .credito a { color: inherit; text-decoration: none; }
-.nota { background: #fff; border: .3mm solid #ddd3c3; border-radius: 3mm; padding: 3mm; font-size: 7.4pt; line-height: 1.4; color: #4b4239; display: flex; flex-direction: column; gap: 2mm; }
+.nota { background: #fff; border: .3mm solid #ddd3c3; border-radius: 3mm; padding: 2.5mm; font-size: 6.8pt; overflow: hidden; min-height: 0; line-height: 1.4; color: #4b4239; display: flex; flex-direction: column; gap: 2mm; }
 .nota h3 { font-size: 10pt; color: #2e7d5b; margin-bottom: 2mm; }
 .nota .qr { display: block; text-decoration: none; text-align: center; }
-.nota .qr img { width: 30mm; height: 30mm; display: block; margin: 0 auto; }
+.nota .qr img { width: 26mm; height: 26mm; display: block; margin: 0 auto; }
 .nota p { text-align: center; }
-.nota .pequena { margin-top: auto; font-size: 6pt; line-height: 1.35; text-align: left; color: #6f655a; }
+.nota .pequena { margin-top: auto; font-size: 5.4pt; line-height: 1.35; text-align: left; color: #6f655a; }
 .nota a { color: #b5562b; }
 footer { display: flex; justify-content: space-between; align-items: center; margin-top: 3mm; font-size: 7pt; color: #a59a8c; }
 footer .gd { display: flex; align-items: center; gap: 1.5mm; }
@@ -183,7 +208,7 @@ async function generar({ base, titulos, ids, porPagina }) {
   const cat = cargarCatalogo();
   const fotos = cargarFotos();
   const nombresExtra = cargarNombres();
-  const especies = ids.map((id) => cat.ESPECIES.find((e) => e.id === id) || (() => { throw new Error("No está en el catálogo: " + id); })());
+  const especies = ids.map((id) => buscarEspecie(cat, id));
   const navegador = await chromium.launch();
   for (const idioma of IDIOMAS) {
     const T = TEXTOS[idioma];
@@ -199,10 +224,12 @@ async function generar({ base, titulos, ids, porPagina }) {
       <p>${T.catalogo}<br><a href="${URL_CATALOGO}">sanblasreservaambiental.org/<wbr>materiales/catalogo</a></p>
       <p class="pequena">${T.fotos} ${T.inat}</p>
     </div>`;
+    /* La casilla del QR cuenta como una ficha más y va siempre en la última casilla. */
+    const casillas = [...fichas, nota];
     const paginas = [];
-    for (let i = 0; i < fichas.length; i += porPagina) paginas.push(fichas.slice(i, i + porPagina));
-    const html = `<!doctype html><html lang="${idioma}"><head><meta charset="utf-8"><title>${titulo}</title><style>${CSS}</style></head><body>
-${paginas.map((f, i) => pagina({ T, titulo, subtitulo, fichas: f, n: i + 1, total: paginas.length, pie: i === paginas.length - 1 ? nota : "" })).join("\n")}
+    for (let i = 0; i < casillas.length; i += porPagina) paginas.push(casillas.slice(i, i + porPagina));
+    const html = `<!doctype html><html lang="${idioma}"><head><meta charset="utf-8"><title>${titulo}</title><style>${CSS} :root { --columnas: ${porPagina / 2}; }</style></head><body>
+${paginas.map((f, i) => pagina({ T, titulo, subtitulo, fichas: f, n: i + 1, total: paginas.length, pie: "" })).join("\n")}
 </body></html>`;
     const temporal = path.join(__dirname, ".guia-temporal.html");
     fs.writeFileSync(temporal, html);
@@ -217,20 +244,25 @@ ${paginas.map((f, i) => pagina({ T, titulo, subtitulo, fichas: f, n: i + 1, tota
   await navegador.close();
 }
 
-const AVES = ["zarapito-trinador", "tarro-canelo", "garceta-comun", "alpispa", "anade-azulon",
+/* Guía de vertebrados: reptiles y mamíferos, aves y, al final, la vida marina de la costa.
+   Solo lo que se puede ver de día en la visita: sin zarapito ni ánade azulón (casi nunca se ven)
+   ni búho chico (nocturno); siguen en el catálogo. */
+const VERTEBRADOS = ["lagarto-tizon", "perenquen", "conejo",
+  "tarro-canelo", "garceta-comun", "alpispa",
   "alcaudon-real", "garza-real", "bisbita-caminero", "cernicalo", "gaviota-sombria",
-  "gallineta-comun", "vencejo-unicolor", "tabobo", "cuervo-canario", "buho-chico",
-  "paloma-bravia", "tortola-turca", "perdiz-moruna", "pardela-pichoneta"];
+  "gallineta-comun", "vencejo-unicolor", "tabobo", "cuervo-canario",
+  "paloma-bravia", "tortola-turca", "perdiz-moruna", "pardela-pichoneta",
+  "tortuga-verde", "vieja"];
 
 generar({
-  base: "guia-aves-san-blas",
-  ids: AVES,
-  porPagina: 10,
+  base: "guia-vertebrados-san-blas",
+  ids: VERTEBRADOS,
+  porPagina: 12, /* 6 columnas × 2 filas: caben 22 especies y el QR en 2 páginas */
   titulos: {
-    es: ["Aves de San Blas", "Las aves que se pueden ver y oír en la Reserva y su entorno, del barranco a la costa."],
-    en: ["Birds of San Blas", "The birds you can see and hear in the Reserve and its surroundings, from the ravine to the coast."],
-    de: ["Vögel von San Blas", "Die Vögel, die man im Reservat und seiner Umgebung sehen und hören kann – von der Schlucht bis zur Küste."],
-    nl: ["Vogels van San Blas", "De vogels die je in het reservaat en de omgeving kunt zien en horen, van de kloof tot aan de kust."],
-    fr: ["Oiseaux de San Blas", "Les oiseaux que l'on peut voir et entendre dans la Réserve et ses environs, du ravin jusqu'à la côte."],
+    es: ["Vertebrados de San Blas", "Reptiles, mamíferos, aves y peces que se pueden ver en la Reserva y su entorno, del barranco al mar."],
+    en: ["Vertebrates of San Blas", "Reptiles, mammals, birds and fish you can see in the Reserve and its surroundings, from the ravine to the sea."],
+    de: ["Wirbeltiere von San Blas", "Reptilien, Säugetiere, Vögel und Fische im Reservat und seiner Umgebung – von der Schlucht bis zum Meer."],
+    nl: ["Gewervelden van San Blas", "Reptielen, zoogdieren, vogels en vissen in het reservaat en de omgeving, van de kloof tot aan de zee."],
+    fr: ["Vertébrés de San Blas", "Reptiles, mammifères, oiseaux et poissons à observer dans la Réserve et ses environs, du ravin jusqu'à la mer."],
   },
 }).catch((e) => { console.error(e); process.exit(1); });
