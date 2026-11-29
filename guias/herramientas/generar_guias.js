@@ -164,7 +164,7 @@ function pagina({ T, titulo, subtitulo, fichas, n, total, pie }) {
 }
 
 /* La foto tiene siempre la misma altura (ALTO_FOTO) en todas las fichas y páginas. */
-const ALTO_FOTO = "52mm";
+const ALTO_FOTO = "45mm"; /* casi 4:3 apaisado: así no se cortan colas ni cabezas */
 const CSS = `
 @page { size: A4 landscape; margin: 0; }
 * { box-sizing: border-box; margin: 0; }
@@ -181,7 +181,7 @@ body { font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif; colo
 .foto { height: ${ALTO_FOTO}; flex: none; background: #eee6d8; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 figcaption { flex: 1; display: flex; flex-direction: column; padding: 2mm 2.5mm 1.8mm; }
-h2 { font-size: 10pt; line-height: 1.15; }
+h2 { font-size: 11.5pt; line-height: 1.15; }
 .cientifico { font-style: italic; font-size: 8.5pt; color: #6f655a; margin-top: .4mm; }
 .chips { margin-top: 1.2mm; display: flex; flex-wrap: wrap; gap: .8mm; }
 .chip { font-size: 6.4pt; padding: .3mm 1.4mm; border-radius: 2mm; background: #efe8dc; color: #4b4239; }
