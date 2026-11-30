@@ -52,6 +52,13 @@ const DESDE_INAT = {
   "avispa-lobo": "Philanthus triangulum",
   "hormiga-carpintera": "Camponotus feae",
   "ischiodon": "Ischiodon aegyptius",
+  "gualdon": "Reseda scoparia",
+  "lena-buena": "Cneorum pulverulentum",
+  "matorrisco": "Lavandula canariensis subsp. canariensis",
+  "tunera-india": "Opuntia stricta",
+  "enea": "Typha domingensis",
+  "rabo-de-gato": "Cenchrus setaceus",
+  "pata-de-gallo": "Aizoon canariense",
 };
 
 /* Qué clase de insecto es, para que el alumnado lo reconozca aunque no tenga nombre común. */
@@ -124,23 +131,23 @@ const ESTATUS_EXTRA = {
 /* Textos comunes a todas las guías. */
 const TEXTOS = {
   es: { foto: "Foto", dominio: "dominio público", actualizado: "Actualizado el", fotosT: "Las fotos",
-        fotos: "Todas las fotos proceden de <b>iNaturalist</b> y tienen licencia libre (CC0, CC BY o CC BY-NC). Debajo de cada una figuran su autoría y su licencia; en el PDF, el pie enlaza a la foto original.",
+        fotos: "Todas las fotos proceden de <b>iNaturalist</b> y tienen licencia libre (CC0, CC BY, CC BY-NC o CC BY-NC-SA). Debajo de cada una figuran su autoría y su licencia; en el PDF, el pie enlaza a la foto original.",
         inat: "¿Han visto alguna de estas especies en la Reserva? Súbanla a iNaturalist: el proyecto <b>San Blas Reserva Ambiental</b> la recoge sola.",
         catalogoT: "Catálogo de especies", catalogo: "Escaneen el código para ver más especies de la Reserva, con fichas para cada nivel." },
   en: { foto: "Photo", dominio: "public domain", actualizado: "Updated", fotosT: "The photos",
-        fotos: "All photos come from <b>iNaturalist</b> and have an open licence (CC0, CC BY or CC BY-NC). The author and licence are shown under each one; in the PDF, the caption links to the original photo.",
+        fotos: "All photos come from <b>iNaturalist</b> and have an open licence (CC0, CC BY, CC BY-NC or CC BY-NC-SA). The author and licence are shown under each one; in the PDF, the caption links to the original photo.",
         inat: "Have you seen any of these species in the Reserve? Upload it to iNaturalist: the <b>San Blas Reserva Ambiental</b> project picks it up automatically.",
         catalogoT: "Species catalogue", catalogo: "Scan the code to see more species from the Reserve, with sheets for each school level." },
   de: { foto: "Foto", dominio: "gemeinfrei", actualizado: "Aktualisiert am", fotosT: "Die Fotos",
-        fotos: "Alle Fotos stammen von <b>iNaturalist</b> und stehen unter freier Lizenz (CC0, CC BY oder CC BY-NC). Urheber und Lizenz stehen unter jedem Foto; im PDF verlinkt die Bildunterschrift auf das Original.",
+        fotos: "Alle Fotos stammen von <b>iNaturalist</b> und stehen unter freier Lizenz (CC0, CC BY, CC BY-NC oder CC BY-NC-SA). Urheber und Lizenz stehen unter jedem Foto; im PDF verlinkt die Bildunterschrift auf das Original.",
         inat: "Haben Sie eine dieser Arten im Reservat gesehen? Laden Sie sie bei iNaturalist hoch: Das Projekt <b>San Blas Reserva Ambiental</b> übernimmt die Beobachtung automatisch.",
         catalogoT: "Artenkatalog", catalogo: "Scannen Sie den Code für weitere Arten des Reservats, mit Steckbriefen für jede Altersstufe." },
   nl: { foto: "Foto", dominio: "publiek domein", actualizado: "Bijgewerkt op", fotosT: "De foto's",
-        fotos: "Alle foto's komen van <b>iNaturalist</b> en hebben een open licentie (CC0, CC BY of CC BY-NC). Onder elke foto staan de maker en de licentie; in de pdf linkt het onderschrift naar de originele foto.",
+        fotos: "Alle foto's komen van <b>iNaturalist</b> en hebben een open licentie (CC0, CC BY, CC BY-NC of CC BY-NC-SA). Onder elke foto staan de maker en de licentie; in de pdf linkt het onderschrift naar de originele foto.",
         inat: "Heb je een van deze soorten in het reservaat gezien? Zet hem op iNaturalist: het project <b>San Blas Reserva Ambiental</b> neemt de waarneming automatisch op.",
         catalogoT: "Soortencatalogus", catalogo: "Scan de code voor meer soorten uit het reservaat, met fiches per onderwijsniveau." },
   fr: { foto: "Photo", dominio: "domaine public", actualizado: "Mis à jour le", fotosT: "Les photos",
-        fotos: "Toutes les photos proviennent d'<b>iNaturalist</b> et sont sous licence libre (CC0, CC BY ou CC BY-NC). L'auteur et la licence figurent sous chaque photo ; dans le PDF, la légende renvoie à la photo originale.",
+        fotos: "Toutes les photos proviennent d'<b>iNaturalist</b> et sont sous licence libre (CC0, CC BY, CC BY-NC ou CC BY-NC-SA). L'auteur et la licence figurent sous chaque photo ; dans le PDF, la légende renvoie à la photo originale.",
         inat: "Vous avez vu l'une de ces espèces dans la Réserve ? Publiez-la sur iNaturalist : le projet <b>San Blas Reserva Ambiental</b> l'ajoute automatiquement.",
         catalogoT: "Catalogue des espèces", catalogo: "Scannez le code pour découvrir d'autres espèces de la Réserve, avec des fiches par niveau scolaire." },
 };
@@ -353,7 +360,8 @@ const INSECTOS = {
 };
 
 const PLANTAS = ["tabaiba-dulce", "tabaiba-amarga", "cardon", "cardoncillo-gris", "balo",
-  "verode", "salado-blanco", "aulaga", "espina-santa", "magarza", "cornical", "barrilla"];
+  "verode", "salado-blanco", "aulaga", "espina-santa", "magarza", "cornical", "barrilla",
+  "gualdon", "lena-buena", "matorrisco", "pata-de-gallo", "enea", "tunera-india", "rabo-de-gato"];
 
 const GUIAS = [{
   base: "guia-plantas-san-blas",
