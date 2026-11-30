@@ -6,8 +6,10 @@ Los archivos están publicados en:
 https://sanblasreservaambiental.org/materiales/
 
 ## Documentación disponible
-- [Guía de Plantas - San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/plantas_san_blas_reserva_ambiental.pdf)
-- [Guía de Aves - San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/aves_san_blas_reserva_ambiental.pdf)
+- [Guía de plantas - San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/guias/guia-plantas-san-blas-es.pdf) (29-11-2026) · también en EN, DE, NL y FR
+- [Guía de vertebrados - San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/guias/guia-vertebrados-san-blas-es.pdf) (29-11-2026) · también en EN, DE, NL y FR
+- [Guía de insectos - San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/guias/guia-insectos-san-blas-es.pdf) (29-11-2026) · también en EN, DE, NL y FR
+- Versiones anteriores: [histórico](https://sanblasreservaambiental.org/materiales/historico.html)
 - [Mapa de San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/mapa_san_blas_reserva_ambiental.pdf)
 - [Polinizadores Endémicos de Canarias](https://sanblasreservaambiental.org/materiales/polinizadores_endemicos_canarias.pdf)
 
