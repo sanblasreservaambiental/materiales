@@ -166,13 +166,15 @@ const DIST = {
         reg: { MDR: "Madère", SEL: "Selvagens", AZO: "Açores", CVI: "Cap-Vert", NAF: "Afrique du Nord", EU: "Europe", ASO: "Proche-Orient", AFS: "Afrique subsaharienne", ASI: "Reste de l'Asie", AME: "Amériques", OCE: "Océanie" } },
 };
 const ORDEN_ISLAS = "HPGTCFL";
+/* Islas que el Banco de Datos aún no recoge pero que la Reserva confirma (decidido con la persona el 30-11-2026). */
+const ISLAS_EXTRA = { "opuntia stricta": "T" };
 const ORDEN_REG = ["MDR", "SEL", "AZO", "CVI", "NAF", "EU", "ASO", "AFS", "ASI", "AME", "OCE"];
 
 /* Igual que la opción C del catálogo: las siete islas como círculos y, debajo, dónde más vive. */
 function distribucionHtml(e, cat, idioma) {
   const D = DIST[idioma];
   const clave = (s) => s.toLowerCase().split(" ").slice(0, 2).join(" ");
-  const isl = cat.ISLAS[e.cientifico.toLowerCase()] || cat.ISLAS[clave(e.cientifico)] || "";
+  const isl = (cat.ISLAS[e.cientifico.toLowerCase()] || cat.ISLAS[clave(e.cientifico)] || "") + (ISLAS_EXTRA[clave(e.cientifico)] || "");
   const mundo = cat.MUNDO[e.cientifico.toLowerCase()] || cat.MUNDO[clave(e.cientifico)];
   const est = e.estatus || [];
   const endemica = est.includes("endemica-canaria") || est.includes("endemica-tenerife");
