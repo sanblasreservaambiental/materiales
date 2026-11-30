@@ -51,3 +51,7 @@ Cuadernos para trabajar en el aula antes y después de la visita, para cuatro ni
 ## Uso
 
 Descarga los materiales desde los enlaces anteriores para imprimir o consultar offline.
+
+## Estadísticas de visitas y privacidad
+
+Todas las páginas cargan `analitica.js`, que muestra un aviso de cookies y solo carga Google Analytics 4 (`G-BWQFXFFCRZ`) si la persona pulsa «Aceptar». En el pie añade «Privacidad» (enlace a [`privacidad.html`](https://sanblasreservaambiental.org/materiales/privacidad.html)) y «Cookies» (vuelve a abrir el aviso). Una página nueva solo necesita `<script src="analitica.js" defer></script>` (o `../analitica.js` desde una subcarpeta) antes de `</head>`. El dossier lleva una copia del archivo: si se cambia aquí, cambiarlo también allí.
