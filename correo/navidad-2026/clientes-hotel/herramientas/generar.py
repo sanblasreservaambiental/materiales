@@ -32,7 +32,6 @@ def mailto(asunto, cuerpo=""):
 # Paleta y tipografías: las mismas del correo de profesorado
 BASALTO="#1a1614"; IGN="#eee3c9"; ALM="#a8492a"; TAB="#5d7a3a"; TABC="#e1efd4"
 CIELO="#2f6d9b"; CIELOC="#dceff2"; SUAVE="#574c43"; LINEA="#d8ccb4"; ORO="#e2b850"
-PEND_F="#fff1a8"; PEND_B="#b08a00"
 SANS="Arial,Helvetica,sans-serif"; SERIF="Georgia,'Times New Roman',serif"
 P = "margin:0 0 16px;"
 
@@ -97,9 +96,15 @@ T = {
  inat_bot = "Ver el proyecto en iNaturalist",
  v_ante = "2027",
  v_tit = "Vengan a conocernos",
- v_pend = "PENDIENTE DE CONFIRMAR: días y horario de visita, precio para huéspedes y visitantes, y cómo se reserva (recepción, web o agencia). No se incluyen hasta que la Reserva los confirme.",
- v_txt = "Si tienen cualquier pregunta sobre la Reserva, escríbannos o llámennos:",
- v_bot = "Escribir a la Reserva", v_asunto = "Quiero visitar San Blas",
+ v_intro = "Dos formas de descubrir San Blas, siempre con una persona guía:",
+ mod = [
+  ("La visita completa", "Paseo por el barranco + Centro de Interpretación, Museo y Túnel", "De martes a sábado, 09:30", "3 h", "Adultos 15 € · niños (3–11) 8 €"),
+  ("La opción cómoda", "Solo interiores: Centro de Interpretación, Museo y Túnel", "Martes, jueves y viernes, 11:30", "1 h", "10 € por entrada"),
+ ],
+ l_horario = "Horario", l_dur = "Duración", l_precio = "Precio para huéspedes",
+ v_notas = "Plazas limitadas: reserven con antelación. Punto de encuentro: mostrador de la Reserva, en la planta 2 del hotel. Visitas garantizadas en español e inglés. Para la visita completa, calzado cómodo, agua y protección solar. Tarifas para no huéspedes y fechas disponibles, en la ficha de la actividad.",
+ v_bot = "Ver la actividad y reservar", ficha_url = "https://emailing.sanblasreservaambiental.org/hotel/es/",
+ v_otros = "También pueden reservar en la recepción del hotel (desde la habitación, marquen el 3) o directamente con la Reserva:",
  tel_txt = "(teléfono o", wa = "WhatsApp",
  despedida = "Gracias por interesarse por este pedazo de Canarias. Que estas fiestas les traigan descanso y buena compañía, y que 2027 nos encuentre en el barranco.",
  felicita = "¡Feliz Navidad y próspero 2027!",
@@ -161,9 +166,15 @@ T = {
  inat_bot = "See the project on iNaturalist",
  v_ante = "2027",
  v_tit = "Come and visit us",
- v_pend = "PENDIENTE DE CONFIRMAR (to be confirmed): visiting days and hours, price for hotel guests and visitors, and how to book (reception, website or travel agency). Not included until the Reserve confirms them.",
- v_txt = "If you have any questions about the Reserve, write to us or give us a call:",
- v_bot = "Write to the Reserve", v_asunto = "I would like to visit San Blas",
+ v_intro = "Two ways to discover San Blas, always with a guide:",
+ mod = [
+  ("The complete visit", "Walk through the ravine + Interpretation Centre, Museum and Tunnel", "Tuesday to Saturday, 09:30", "3 hours", "Adults €15 · children (3–11) €8"),
+  ("The comfortable option", "Indoors only: Interpretation Centre, Museum and Tunnel", "Tuesday, Thursday and Friday, 11:30", "1 hour", "€10 per ticket"),
+ ],
+ l_horario = "Schedule", l_dur = "Duration", l_precio = "Hotel guest price",
+ v_notas = "Limited places: please book in advance. Meeting point: the Reserve desk on floor 2 of the hotel. Guided visits guaranteed in English and Spanish. For the complete visit, bring comfortable footwear, water and sun protection. Rates for non-guests and available dates are on the activity page.",
+ v_bot = "See the activity and book", ficha_url = "https://emailing.sanblasreservaambiental.org/hotel/",
+ v_otros = "You can also book at hotel reception (dial 3 from your room) or directly with the Reserve:",
  tel_txt = "(phone or", wa = "WhatsApp",
  despedida = "Thank you for your interest in this little piece of the Canary Islands. We hope the holidays bring you rest and good company, and that 2027 brings you to the ravine.",
  felicita = "Merry Christmas and a happy 2027!",
@@ -213,13 +224,22 @@ def generar(lg):
      "guias": u(M + "#guias", "guias-idiomas", lg),
      "catalogo": u(M + "catalogo/" + t["c_lang"], "catalogo", lg),
      "geologia": u(M + "geologia/", "geologia", lg),
-     "escribir": mailto(t["v_asunto"]),
+     "ficha": u(t["ficha_url"], "boton-reservar", lg),
      "baja": mailto(t["baja"], t["baja"]),
      "correo": f"mailto:{MAIL}",
      "tel": "tel:+34922097040",
      "wa": "https://wa.me/34922097040",
      "gd": "https://gofiodesign.eu/",
     }
+    def mod_html(m):
+        nombre, que, hor, dur, precio = m
+        fila = lambda et, val: f'<tr><td valign="top" style="padding:4px 10px 4px 0;font-family:{SANS};font-size:13px;line-height:19px;color:{IGN};white-space:nowrap;">{et}</td><td valign="top" style="padding:4px 0;font-family:{SANS};font-size:15px;line-height:19px;font-weight:bold;color:#ffffff;">{val}</td></tr>'
+        return f'''<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #4a403a;margin:0 0 14px;"><tr><td style="padding:12px 0 0;">
+<p style="margin:0 0 2px;font-family:{SANS};font-size:17px;line-height:22px;font-weight:bold;color:{ORO};">{nombre}</p>
+<p style="margin:0 0 8px;font-family:{SERIF};font-size:14px;line-height:21px;color:{IGN};">{que}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">{fila(t["l_horario"], hor)}{fila(t["l_dur"], dur)}{fila(t["l_precio"], precio)}</table>
+</td></tr></table>'''
+    mods_html = "".join(mod_html(m) for m in t["mod"])
     colores = [ORO, TAB, ALM]
     pasos_html = "".join(paso(a, b, c) for (a, b), c in zip(t["pasos"], colores))
     intro_html = "".join(f'<p style="{P}">{p}</p>' for p in t["intro"][:-1]) + f'<p style="margin:0;">{t["intro"][-1]}</p>'
@@ -368,10 +388,12 @@ def generar(lg):
         <tr><td style="padding:26px 26px 28px;font-family:{SANS};color:{IGN};">
           <p style="margin:0 0 6px;font-size:13px;line-height:18px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:{ORO};">{t["v_ante"]}</p>
           <p style="margin:0 0 14px;font-size:21px;line-height:27px;font-weight:bold;color:#ffffff;">{t["v_tit"]}</p>
-          <p style="margin:0 0 16px;padding:10px 12px;background:{PEND_F};border:2px dashed {PEND_B};font-size:14px;line-height:20px;color:{BASALTO};font-weight:bold;">{t["v_pend"]}</p>
-          <p style="margin:0 0 18px;font-family:{SERIF};font-size:16px;line-height:24px;">{t["v_txt"]}</p>
-          {boton(t["v_bot"], L['escribir'], ORO, BASALTO)}
-          <p style="margin:20px 0 0;font-size:15px;line-height:24px;">
+          <p style="margin:0 0 16px;font-family:{SERIF};font-size:16px;line-height:24px;">{t["v_intro"]}</p>
+          {mods_html}
+          <p style="margin:4px 0 20px;font-family:{SERIF};font-size:14px;line-height:22px;color:{IGN};">{t["v_notas"]}</p>
+          {boton(t["v_bot"], L['ficha'], ORO, BASALTO)}
+          <p style="margin:20px 0 0;font-family:{SERIF};font-size:15px;line-height:23px;">{t["v_otros"]}</p>
+          <p style="margin:8px 0 0;font-size:15px;line-height:24px;">
             <a href="{L['correo']}" style="color:#ffffff;font-weight:bold;text-decoration:none;">{MAIL}</a><br>
             <a href="{L['tel']}" style="color:#ffffff;font-weight:bold;text-decoration:none;">+34 922 097 040</a> <span style="color:{IGN};">{t["tel_txt"]} </span><a href="{L['wa']}" style="color:{IGN};">{t["wa"]}</a><span style="color:{IGN};">)</span>
           </p>
@@ -408,6 +430,7 @@ def generar(lg):
     quitar = lambda s: re.sub(r"<[^>]+>", "", s).replace("&nbsp;", " ").replace("&#10022;", "·")
     pasos_txt = "\n".join(f"- {a}: {quitar(b)}" for a, b in t["pasos"])
     intro_txt = "\n\n".join(t["intro"])
+    mods_txt = "\n".join(f"{n.upper()}\n{q}\n- {t['l_horario']}: {hh}\n- {t['l_dur']}: {d}\n- {t['l_precio']}: {pr}\n" for n, q, hh, d, pr in t["mod"])
     raya = "-" * 40
     txt = f'''{t["txt_ver"]}
 {t["online_url"]}
@@ -455,9 +478,14 @@ def generar(lg):
 {raya}
 {t["v_tit"].upper()} · {t["v_ante"]}
 {raya}
-[{t["v_pend"]}]
+{t["v_intro"]}
 
-{t["v_txt"]}
+{mods_txt}
+{t["v_notas"]}
+
+{t["v_bot"]}: {t["ficha_url"]}
+
+{t["v_otros"]}
 {MAIL}
 +34 922 097 040 {t["tel_txt"]} {t["wa"]})
 

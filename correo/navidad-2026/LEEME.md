@@ -13,4 +13,4 @@
 
 ## Clientes del hotel
 
-- `clientes-hotel/`: correo para huéspedes y visitantes en español (`index.html` es la versión web) y en inglés (`clientes-hotel/en/`). Regenerar con `clientes-hotel/herramientas/generar.py salida/`. Usa las imágenes de `img/` y `guias/fotos/tabaiba-dulce.jpg` (CC0). Lleva un recuadro PENDIENTE con los datos de visita para huéspedes, que no están documentados.
+- `clientes-hotel/`: correo para huéspedes y visitantes en español (`index.html` es la versión web) y en inglés (`clientes-hotel/en/`). Regenerar con `clientes-hotel/herramientas/generar.py salida/`. Usa las imágenes de `img/` y `guias/fotos/tabaiba-dulce.jpg` (CC0). Horarios, precios para huéspedes y reservas salen de `sanblasreservaambiental/emailing` (`mailing/emails/hotel-content.json`).
