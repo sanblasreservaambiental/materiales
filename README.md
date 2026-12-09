@@ -6,8 +6,10 @@ Los archivos están publicados en:
 https://sanblasreservaambiental.org/materiales/
 
 ## Documentación disponible
-- [Guía de Plantas - San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/plantas_san_blas_reserva_ambiental.pdf)
-- [Guía de Aves - San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/aves_san_blas_reserva_ambiental.pdf)
+- [Guía de plantas - San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/guias/guia-plantas-san-blas-es.pdf) (29-11-2026) · también en EN, DE, NL y FR
+- [Guía de vertebrados - San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/guias/guia-vertebrados-san-blas-es.pdf) (29-11-2026) · también en EN, DE, NL y FR
+- [Guía de insectos - San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/guias/guia-insectos-san-blas-es.pdf) (29-11-2026) · también en EN, DE, NL y FR
+- Versiones anteriores: [histórico](https://sanblasreservaambiental.org/materiales/historico.html)
 - [Mapa de San Blas Reserva Ambiental](https://sanblasreservaambiental.org/materiales/mapa_san_blas_reserva_ambiental.pdf)
 - [Polinizadores Endémicos de Canarias](https://sanblasreservaambiental.org/materiales/polinizadores_endemicos_canarias.pdf)
 
@@ -49,3 +51,7 @@ Cuadernos para trabajar en el aula antes y después de la visita, para cuatro ni
 ## Uso
 
 Descarga los materiales desde los enlaces anteriores para imprimir o consultar offline.
+
+## Estadísticas de visitas y privacidad
+
+Todas las páginas cargan `analitica.js`, que muestra un aviso de cookies y solo carga Google Analytics 4 (`G-BWQFXFFCRZ`) si la persona pulsa «Aceptar». En el pie añade «Privacidad» (enlace a [`privacidad.html`](https://sanblasreservaambiental.org/materiales/privacidad.html)) y «Cookies» (vuelve a abrir el aviso). Una página nueva solo necesita `<script src="analitica.js" defer></script>` (o `../analitica.js` desde una subcarpeta) antes de `</head>`. El dossier lleva una copia del archivo: si se cambia aquí, cambiarlo también allí.
