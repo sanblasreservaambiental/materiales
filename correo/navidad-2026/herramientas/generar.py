@@ -30,8 +30,8 @@ def mailto(asunto, cuerpo=""):
     return s
 
 PRE = ("Tres guías de campo en cinco idiomas, un catálogo de 82 especies y una guía de geología "
-       "que funciona sin conexión. Gracias por este año.")
-ASUNTO = "Feliz Navidad desde San Blas: lo nuevo que creamos para sus clases"
+       "para usar antes, durante y después de la visita.")
+ASUNTO = "Feliz Navidad desde San Blas: nuevos recursos para llevar el territorio al aula"
 
 L = {
  "online": u(ONLINE, "ver-online"),
@@ -53,6 +53,9 @@ L = {
  "historico": u(M + "historico.html", "historico"),
  "privacidad": u(M + "privacidad.html", "privacidad"),
  "inat": "https://www.inaturalist.org/projects/san-blas-reserva-ambiental",
+ "reservar": u(D + "#reservar", "boton-reservar"),
+ "dossier": u(D, "dossier-visita"),
+ "concurso": u(M + "Bases-concurso-curso2026-27.pdf", "concurso"),
  "foto_cardon": "https://www.inaturalist.org/photos/497011154",
  "actividad": mailto("Repositorio de actividades · [materia] · [curso]"),
  "sugerencia": mailto("Tengo una sugerencia", "Página o material: \n\nMi sugerencia: "),
@@ -66,7 +69,8 @@ L = {
  "gd": "https://gofiodesign.eu/",
 }
 I = {
- "cabecera": IMG + "cabecera.png",
+ "cabecera": IMG + "cabecera.jpg",
+ "barranco": IMG + "barranco.jpg",
  "logo": IMG + "logo-blanco.png",
  "guias": IMG + "guias-campo.jpg",
  "cardon": M + "guias/fotos/cardon.jpg",
@@ -84,6 +88,12 @@ def boton(texto, href, fondo, color, contenido_ancho=False):
 <td align="center" bgcolor="{fondo}" style="border-radius:999px;background:{fondo};mso-padding-alt:14px 28px;"><a href="{h(href)}" style="display:inline-block;padding:14px 28px;font-family:{SANS};font-size:16px;line-height:20px;font-weight:bold;color:{color};text-decoration:none;border-radius:999px;">{texto}</a></td>
 </tr></table>'''
 
+def boton_peq(texto, href):
+    return f'<td class="bp" style="padding:0 8px 8px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#ffffff" style="border:2px solid {BASALTO};border-radius:999px;mso-padding-alt:7px 16px;"><a href="{h(href)}" style="display:inline-block;padding:7px 16px;font-family:{SANS};font-size:14px;line-height:18px;font-weight:bold;color:{BASALTO};text-decoration:none;">{texto}</a></td></tr></table></td>'
+
+def botones_peq(*pares):
+    return '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' + ''.join(boton_peq(t, l) for t, l in pares) + '</tr></table>'
+
 def enlace(texto, href, color=BASALTO):
     return f'<a href="{h(href)}" style="color:{color};font-weight:bold;">{texto}</a>'
 
@@ -94,6 +104,15 @@ def titulo_sec(antetitulo, titulo, color=ALM):
 SEP = f'''<tr><td align="center" style="padding:30px 40px 0;font-family:{SERIF};font-size:16px;line-height:16px;color:#c99a2e;" aria-hidden="true">&#8212;&#8212;&nbsp;&nbsp;&#10022;&nbsp;&nbsp;&#8212;&#8212;</td></tr>'''
 
 P = f"margin:0 0 16px;"
+
+def ficha(etiqueta, cifra, color=BASALTO, ultimo=False):
+    pad = "14px 0 14px 0" if ultimo else "14px 10px 14px 0"
+    return f'<td class="col3" width="33%" valign="top" style="padding:{pad};border-bottom:1px solid {LINEA};"><span style="font-family:{SANS};font-size:13px;color:{SUAVE};">{etiqueta}</span><br><span class="cifra" style="font-family:{SANS};font-size:26px;line-height:32px;font-weight:bold;color:{color};">{cifra}</span></td>'
+
+def paso(titulo, texto, color):
+    return f'''<tr><td valign="top" width="14" style="padding:4px 0 18px;"><div style="width:10px;height:10px;border-radius:5px;background:{color};margin-top:6px;font-size:0;line-height:0;">&nbsp;</div></td>
+<td valign="top" style="padding:0 0 18px 12px;font-family:{SERIF};font-size:16px;line-height:25px;color:{BASALTO};"><span style="font-family:{SANS};font-weight:bold;">{titulo}.</span> {texto}</td></tr>'''
+
 html = f'''<!doctype html>
 <html lang="es" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
@@ -114,9 +133,11 @@ html = f'''<!doctype html>
     .contenedor {{ width:100% !important; }}
     .pad {{ padding-left:22px !important; padding-right:22px !important; }}
     .col {{ display:block !important; width:100% !important; padding-left:0 !important; padding-right:0 !important; }}
-        .col-caja {{ width:auto !important; padding-left:22px !important; padding-right:22px !important; }}
+    .col-caja {{ width:auto !important; padding-left:22px !important; padding-right:22px !important; }}
     .col-caja2 {{ padding-top:0 !important; }}
+    .cifra {{ font-size:21px !important; line-height:27px !important; }}
     .col-img img {{ max-width:100% !important; }}
+    .bp {{ display:inline-block !important; }}
     .h1 {{ font-size:29px !important; line-height:35px !important; }}
     .h2 {{ font-size:22px !important; line-height:28px !important; }}
     .texto {{ font-size:17px !important; line-height:27px !important; }}
@@ -139,32 +160,31 @@ html = f'''<!doctype html>
 
   <table role="presentation" class="contenedor" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#ffffff;">
 
-    <!-- 3. Cabecera navideña -->
+    <!-- 1. Cabecera: la presa de San Blas con detalles dorados -->
     <tr><td bgcolor="{BASALTO}" style="background:{BASALTO};">
-      <img src="{I['cabecera']}" width="600" height="220" alt="Un cardón dibujado con líneas doradas bajo una estrella, en el cielo de noche del barranco" style="display:block;width:100%;max-width:600px;height:auto;border:0;">
+      <img src="{I['cabecera']}" width="600" height="320" alt="La presa de San Blas entre paredes de ignimbrita, bajo una estrella dorada" style="display:block;width:100%;max-width:600px;height:auto;border:0;">
     </td></tr>
-    <tr><td class="pad" bgcolor="{BASALTO}" style="background:{BASALTO};padding:6px 40px 36px;">
+    <tr><td class="pad" bgcolor="{BASALTO}" style="background:{BASALTO};padding:8px 40px 36px;">
       <img src="{I['logo']}" width="80" alt="San Blas Reserva Ambiental, Tenerife" style="display:block;border:0;margin:0 0 22px;">
       <p style="margin:0 0 10px;font-family:{SANS};font-size:13px;line-height:18px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:{ORO};">Navidad 2026 &nbsp;&#10022;&nbsp; Felices fiestas</p>
-      <h1 class="h1" style="margin:0 0 14px;font-family:{SANS};font-size:34px;line-height:40px;font-weight:bold;color:#ffffff;">Feliz Navidad. Seguimos aprendiendo a leer Canarias con ustedes</h1>
-      <p style="margin:0;font-family:{SERIF};font-size:17px;line-height:26px;color:{IGN};">Este trimestre sumamos guías de campo, un catálogo de especies, una guía de geología y nuevos dossieres de fuentes. Todo gratuito y pensado para su aula.</p>
+      <h1 class="h1" style="margin:0 0 14px;font-family:{SANS};font-size:34px;line-height:40px;font-weight:bold;color:#ffffff;">Feliz Navidad y feliz 2027 desde el barranco de San Blas</h1>
+      <p style="margin:0;font-family:{SERIF};font-size:17px;line-height:26px;color:{IGN};">Gracias por otro año de descubrimientos compartidos. Les presentamos los nuevos recursos para preparar la visita en el aula, vivirla en el territorio y continuarla en el centro.</p>
     </td></tr>
     <tr><td height="4" bgcolor="{ALM}" style="height:4px;line-height:4px;font-size:4px;background:{ALM};">&nbsp;</td></tr>
 
-    <!-- 4 y 5. Felicitación y agradecimiento -->
+    <!-- 2 y 3. Felicitación y agradecimiento -->
     <tr><td class="pad texto" style="padding:38px 40px 0;font-family:{SERIF};font-size:17px;line-height:27px;color:{BASALTO};">
-      <p style="margin:0 0 16px;font-family:{SANS};font-size:19px;font-weight:bold;">Estimado profesorado:</p>
-      <p style="{P}">En estas fechas queremos pararnos un momento para darles las gracias. A los y las docentes que preparan la visita en el aula y la continúan después; a los centros educativos y sus equipos directivos, que confían en San Blas para aprender fuera del aula; y a las familias que comparten sus recuerdos con el alumnado en el concurso <em>Cuando mis abuelos tenían mi edad</em>.</p>
-      <p style="{P}">El curso pasado nos visitaron 43 grupos escolares y más de 2.300 alumnos y alumnas. Cada grupo que recorre el barranco nos recuerda por qué hacemos esto: el territorio enseña cuando se aprende a mirarlo.</p>
-      <p style="{P}">Por eso dedicamos este trimestre a crear. Aquí les contamos lo nuevo que ya pueden usar en sus clases.</p>
-      <p style="margin:0;">Les deseamos una feliz Navidad y un 2027 lleno de buenas preguntas.</p>
+      <p style="margin:0 0 16px;font-family:{SANS};font-size:19px;font-weight:bold;">Estimada comunidad educativa:</p>
+      <p style="{P}">En nombre de todo el equipo de San Blas Reserva Ambiental, les deseamos una feliz Navidad y un 2027 lleno de buenas preguntas.</p>
+      <p style="{P}">Queremos darles las gracias de corazón. A los centros educativos, equipos directivos, docentes y responsables de actividades complementarias que eligieron San Blas para aprender fuera del aula, y a las familias que comparten sus recuerdos con el alumnado en el concurso <em>Cuando mis abuelos tenían mi edad</em>. El curso pasado nos visitaron 43 grupos escolares y más de 2.300 alumnos y alumnas: cada una de esas mañanas en el barranco nos enseñó algo también a nosotros.</p>
+      <p style="margin:0;">Nuestro trabajo no termina cuando el alumnado sale de la Reserva. Por eso este otoño lo dedicamos a crear materiales para seguir aprendiendo en clase. Aquí los tienen.</p>
     </td></tr>
 
 {SEP}
 
-    <!-- 6. Nuevos materiales -->
+    <!-- 4. Nuevos materiales -->
     <tr><td class="pad" style="padding:26px 40px 0;">
-      {titulo_sec("Publicado en noviembre de 2026", "Lo nuevo en la web de materiales")}
+      {titulo_sec("Publicado en noviembre de 2026", "Nuevos materiales didácticos")}
     </td></tr>
 
     <!-- Guías de campo -->
@@ -173,10 +193,11 @@ html = f'''<!doctype html>
         <tr><td style="padding:0;">
           <a href="{h(L['guias'])}"><img src="{I['guias']}" width="518" alt="Portadas de las guías de campo de plantas, vertebrados e insectos de San Blas" style="display:block;width:100%;max-width:518px;height:auto;border:0;border-radius:8px 8px 0 0;"></a>
         </td></tr>
-        <tr><td style="padding:20px 22px 22px;font-family:{SERIF};font-size:16px;line-height:25px;color:{BASALTO};">
+        <tr><td style="padding:20px 22px 14px;font-family:{SERIF};font-size:16px;line-height:25px;color:{BASALTO};">
           <p style="margin:0 0 6px;font-family:{SANS};font-size:19px;line-height:24px;font-weight:bold;">Guías de campo: plantas, vertebrados e insectos <span style="font-weight:normal;font-size:14px;color:{SUAVE};">(29-11-2026)</span></p>
           <p style="margin:0 0 14px;">Tres láminas de dos páginas para reconocer en el sendero diecinueve plantas del cardonal-tabaibal; el lagarto, el perenquén, el conejo y las aves que se ven de día; y los insectos de la Reserva. Con fotos de iNaturalist, la distribución por islas de cada especie y un código QR al catálogo. En español, inglés, alemán, neerlandés y francés.</p>
-          <p style="margin:0;font-family:{SANS};font-size:15px;line-height:26px;">{enlace("Plantas", L['plantas'])}&nbsp;&nbsp;·&nbsp;&nbsp;{enlace("Vertebrados", L['vertebrados'])}&nbsp;&nbsp;·&nbsp;&nbsp;{enlace("Insectos", L['insectos'])}&nbsp;&nbsp;·&nbsp;&nbsp;{enlace("Otros idiomas", L['guias'], CIELO)}</p>
+          {botones_peq(("Plantas", L['plantas']), ("Vertebrados", L['vertebrados']), ("Insectos", L['insectos']))}
+          <p style="margin:4px 0 0;font-family:{SANS};font-size:14px;">{enlace("Otros idiomas", L['guias'], CIELO)}</p>
         </td></tr>
       </table>
     </td></tr>
@@ -189,10 +210,10 @@ html = f'''<!doctype html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid {LINEA};border-radius:8px;">
               <tr><td class="col-img" style="padding:0;"><a href="{h(L['catalogo'])}"><img src="{I['cardon']}" width="248" alt="Cardón en flor de San Blas" style="display:block;width:100%;max-width:248px;height:auto;border:0;border-radius:8px 8px 0 0;"></a></td></tr>
               <tr><td style="padding:6px 16px 0;font-family:{SANS};font-size:11px;line-height:15px;color:{SUAVE};">Foto: <a href="{L['foto_cardon']}" style="color:{SUAVE};">Jakob Fahr · CC BY-NC · iNaturalist</a></td></tr>
-              <tr><td style="padding:12px 16px 20px;font-family:{SERIF};font-size:15px;line-height:23px;color:{BASALTO};">
+              <tr><td style="padding:12px 16px 14px;font-family:{SERIF};font-size:15px;line-height:23px;color:{BASALTO};">
                 <p style="margin:0 0 6px;font-family:{SANS};font-size:18px;line-height:23px;font-weight:bold;">Catálogo de especies</p>
-                <p style="margin:0 0 12px;">82 especies de la Reserva y su entorno, con nombre canario, endemismos (y de qué islas) y estado de conservación. Un deslizador adapta las fichas de Primaria a Bachillerato, y se descarga en el móvil para usarlo sin conexión durante la visita. En español, inglés y alemán.</p>
-                <p style="margin:0;font-family:{SANS};font-size:15px;">{enlace("Abrir el catálogo", L['catalogo'], CIELO)}</p>
+                <p style="margin:0 0 14px;">82 especies de la Reserva y su entorno, con nombre canario, endemismos (y de qué islas) y estado de conservación. Un deslizador adapta las fichas de Primaria a Bachillerato, y se descarga en el móvil para usarlo sin conexión durante la visita. En español, inglés y alemán.</p>
+                {botones_peq(("Abrir el catálogo", L['catalogo']))}
               </td></tr>
             </table>
           </td>
@@ -200,10 +221,10 @@ html = f'''<!doctype html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid {LINEA};border-radius:8px;">
               <tr><td class="col-img" style="padding:0;"><a href="{h(L['geologia'])}"><img src="{I['geologia']}" width="248" alt="Lámina de la guía de geología: capas de basalto, pómez e ignimbrita" style="display:block;width:100%;max-width:248px;height:auto;border:0;border-radius:8px 8px 0 0;"></a></td></tr>
               <tr><td style="padding:6px 16px 0;font-family:{SANS};font-size:11px;line-height:15px;color:{SUAVE};">Lámina dibujada para la guía</td></tr>
-              <tr><td style="padding:12px 16px 20px;font-family:{SERIF};font-size:15px;line-height:23px;color:{BASALTO};">
+              <tr><td style="padding:12px 16px 14px;font-family:{SERIF};font-size:15px;line-height:23px;color:{BASALTO};">
                 <p style="margin:0 0 6px;font-family:{SANS};font-size:18px;line-height:23px;font-weight:bold;">Guía de geología</p>
-                <p style="margin:0 0 12px;">17 fichas sobre la ignimbrita de El Abrigo, la pómez, el basalto, el barranco y la costa, con la columna de la pared del barranco y sus fuentes citadas. Adaptada a cuatro niveles del alumnado y también disponible sin conexión.</p>
-                <p style="margin:0;font-family:{SANS};font-size:15px;">{enlace("Abrir la guía", L['geologia'], CIELO)}</p>
+                <p style="margin:0 0 14px;">17 fichas sobre la ignimbrita de El Abrigo, la pómez, el basalto, el barranco y la costa, con la columna de la pared del barranco y sus fuentes citadas (IGME). Adaptada a cuatro niveles del alumnado y también disponible sin conexión.</p>
+                {botones_peq(("Abrir la guía", L['geologia']))}
               </td></tr>
             </table>
           </td>
@@ -217,11 +238,12 @@ html = f'''<!doctype html>
         <tr><td style="padding:22px 24px 8px;font-family:{SERIF};font-size:15px;line-height:23px;color:{BASALTO};">
           <p style="margin:0 0 14px;font-family:{SANS};font-size:18px;line-height:23px;font-weight:bold;">Dossieres de fuentes para ESO y Bachillerato</p>
           <p style="margin:0 0 4px;font-family:{SANS};font-size:15px;line-height:21px;font-weight:bold;">¿Por qué el sol sale en el mar y las nubes se quedan en la isla? <span style="font-weight:normal;color:{SUAVE};">(21-11-2026)</span></p>
-          <p style="margin:0 0 8px;">El tiempo de Tenerife: alisios, mar de nubes (también en el sur) y la «gorguera». Para el programa E2 y <em>Medio Natural Canario</em>.</p>
-          <p style="margin:0 0 18px;font-family:{SANS};font-size:14px;">{enlace("PDF", L['e2'])}&nbsp;&nbsp;·&nbsp;&nbsp;{enlace("Word editable", L['e2w'])}</p>
-          <p style="margin:0 0 4px;font-family:{SANS};font-size:15px;line-height:21px;font-weight:bold;">¿Se puede vender una isla que no es tuya? <span style="font-weight:normal;color:{SUAVE};">(10-11-2026)</span></p>
-          <p style="margin:0 0 8px;">El señorío de Canarias (1402–1495): siete fuentes con comentario guiado y rúbrica. Para el programa B3 e <em>Historia de Canarias</em>.</p>
-          <p style="margin:0 0 14px;font-family:{SANS};font-size:14px;">{enlace("PDF", L['b3'])}&nbsp;&nbsp;·&nbsp;&nbsp;{enlace("Word editable", L['b3w'])}</p>
+          <p style="margin:0 0 10px;">El tiempo de Tenerife: alisios, mar de nubes (también en el sur) y la «gorguera». Para el programa E2 y <em>Medio Natural Canario</em>.</p>
+          {botones_peq(("PDF", L['e2']), ("Word editable", L['e2w']))}
+          <p style="margin:12px 0 4px;font-family:{SANS};font-size:15px;line-height:21px;font-weight:bold;">¿Se puede vender una isla que no es tuya? <span style="font-weight:normal;color:{SUAVE};">(10-11-2026)</span></p>
+          <p style="margin:0 0 10px;">El señorío de Canarias (1402–1495): siete fuentes con comentario guiado y rúbrica. Para el programa B3 e <em>Historia de Canarias</em>.</p>
+          {botones_peq(("PDF", L['b3']), ("Word editable", L['b3w']))}
+          <p style="margin:6px 0 14px;"></p>
         </td></tr>
       </table>
     </td></tr>
@@ -230,17 +252,16 @@ html = f'''<!doctype html>
       Además, los cuadernos {enlace("pre-visita", L['previsita'], SUAVE)} y {enlace("post-visita", L['postvisita'], SUAVE)} se actualizaron el 10-11-2026, y la sección {enlace("Fuentes y lecturas", L['fuentes'], SUAVE)} reúne la investigación en la que se apoyan, con filtro por nivel.
     </td></tr>
 
-    <!-- 9. Llamada principal -->
     <tr><td class="pad" align="center" style="padding:30px 40px 6px;">
       {boton("Descubran nuestros nuevos materiales", L['materiales'], ALM, "#ffffff")}
     </td></tr>
 
 {SEP}
 
-    <!-- 7. Compromiso con la innovación -->
+    <!-- 5. Compromiso con la innovación -->
     <tr><td class="pad" style="padding:26px 40px 0;">
-      {titulo_sec("Nuestro compromiso", "Innovar no es un eslogan: es cómo trabajamos", TAB)}
-      <p class="texto" style="margin:0 0 20px;font-family:{SERIF};font-size:17px;line-height:27px;color:{BASALTO};">Entendemos la educación como un proceso vivo, que pide creatividad, actualización constante, accesibilidad y capacidad de escuchar a docentes y alumnado. Así se nota en lo que publicamos:</p>
+      {titulo_sec("Nuestro compromiso", "La innovación educativa, un trabajo de todos los días", "#46602b")}
+      <p class="texto" style="margin:0 0 20px;font-family:{SERIF};font-size:17px;line-height:27px;color:{BASALTO};">Entendemos la educación como un proceso vivo, que pide creatividad, actualización constante, accesibilidad y escucha. No lo planteamos como un lema, sino como una forma de trabajar que se puede comprobar en cada material:</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{TABC}" style="background:{TABC};border-radius:8px;">
         <tr>
           <td class="col col-caja" width="50%" valign="top" style="padding:22px 12px 4px 22px;font-family:{SERIF};font-size:15px;line-height:23px;color:{BASALTO};">
@@ -251,47 +272,76 @@ html = f'''<!doctype html>
           </td>
           <td class="col col-caja col-caja2" width="50%" valign="top" style="padding:22px 22px 4px 12px;font-family:{SERIF};font-size:15px;line-height:23px;color:{BASALTO};">
             <p style="margin:0 0 4px;font-family:{SANS};font-size:16px;font-weight:bold;color:#46602b;">&#10022; Abierto y accesible</p>
-            <p style="margin:0 0 18px;">Gratuito, con guías en cinco idiomas y webs que funcionan sin conexión en el móvil durante la visita.</p>
-            <p style="margin:0 0 4px;font-family:{SANS};font-size:16px;font-weight:bold;color:#46602b;">&#10022; Vivo y compartido</p>
-            <p style="margin:0 0 18px;">Enlazamos siempre la última versión y guardamos el {enlace("histórico de cambios", L['historico'], BASALTO)}. El catálogo crece con las observaciones de quienes visitan la Reserva en {enlace("iNaturalist", L['inat'], BASALTO)}.</p>
+            <p style="margin:0 0 18px;">Gratuito, con guías en cinco idiomas y webs que funcionan sin conexión en el móvil durante la visita. Siempre enlazamos la última versión y guardamos el {enlace("histórico de cambios", L['historico'], BASALTO)}.</p>
+            <p style="margin:0 0 4px;font-family:{SANS};font-size:16px;font-weight:bold;color:#46602b;">&#10022; Escuchamos al profesorado</p>
+            <p style="margin:0 0 18px;">Cada material tiene un buzón para avisarnos de errores o proponer mejoras, y reunimos las actividades que el profesorado diseña a partir de la visita.</p>
           </td>
         </tr>
       </table>
-    </td></tr>
-
-    <!-- 8. Mirada a 2027 -->
-    <tr><td class="pad texto" style="padding:34px 40px 0;font-family:{SERIF};font-size:17px;line-height:27px;color:{BASALTO};">
-      {titulo_sec("Mirando a 2027", "Con ganas de seguir creando con ustedes", CIELO)}
-      <p style="{P}">Empezamos el nuevo año con la misma ilusión con la que abrimos el curso: seguir investigando el barranco, escuchando al profesorado y creando recursos que ayuden a mirar Canarias con otros ojos.</p>
-      <p style="margin:0 0 18px;">Muchas de las mejores ideas nacen en sus aulas. Si diseñaron una actividad que funcionó, vieron algo que mejorar o echan algo en falta, escríbannos:</p>
+      <p style="margin:18px 0 10px;font-family:{SANS};font-size:15px;line-height:22px;color:{BASALTO};">¿Diseñaron una actividad que funcionó o echan algo en falta? Escríbannos:</p>
       <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-        <td style="padding:0 10px 10px 0;">{boton("Enviar una actividad", L['actividad'], BASALTO, "#ffffff")}</td>
-        <td style="padding:0 0 10px 0;">{boton("Tengo una sugerencia", L['sugerencia'], IGN, BASALTO)}</td>
+        <td class="bp" style="padding:0 10px 10px 0;">{boton("Enviar una actividad", L['actividad'], BASALTO, "#ffffff")}</td>
+        <td class="bp" style="padding:0 0 10px 0;">{boton("Tengo una sugerencia", L['sugerencia'], IGN, BASALTO)}</td>
       </tr></table>
-      <p style="margin:10px 0 0;font-family:{SANS};font-size:14px;line-height:21px;color:{SUAVE};">¿Algún compañero o compañera quiere recibir estas novedades? Reenvíenle este correo: con {enlace("Abonarme a novedades educativas", L['abonarme'], SUAVE)} se apunta en un momento.</p>
     </td></tr>
 
-    <!-- 10. Despedida y firma -->
-    <tr><td class="pad texto" style="padding:34px 40px 40px;font-family:{SERIF};font-size:17px;line-height:27px;color:{BASALTO};">
-      <p style="{P}">Felices fiestas. Que estos días les traigan descanso, buena compañía y ganas de volver al aula en enero.</p>
-      <p style="margin:0 0 24px;">Un saludo muy cordial,<br><span style="font-family:{SANS};font-size:15px;font-weight:bold;">El equipo educativo de San Blas Reserva Ambiental</span></p>
+{SEP}
+
+    <!-- 6. Valor pedagógico: aula y territorio -->
+    <tr><td class="pad" style="padding:26px 40px 0;">
+      {titulo_sec("Aula y territorio", "Del aula al barranco, y de vuelta al aula", CIELO)}
+    </td></tr>
+    <tr><td class="pad" style="padding:4px 40px 0;">
+      <img src="{I['barranco']}" width="520" alt="Un grupo recorre el sendero entre las paredes de ignimbrita del barranco de San Blas" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:8px;">
+    </td></tr>
+    <tr><td class="pad texto" style="padding:20px 40px 0;font-family:{SERIF};font-size:17px;line-height:27px;color:{BASALTO};">
+      <p style="{P}">Hay cosas que solo se entienden delante de ellas. En San Blas el territorio sustituye a la vitrina: la ignimbrita que se toca, el cardonal-tabaibal que vive con poca agua, la presa y los eres que cuentan cómo se captó cada gota, y las cuevas y restos arqueológicos de los antiguos canarios en el propio barranco.</p>
+      <p style="margin:0 0 20px;">Por eso pensamos la visita como una secuencia que empieza y termina en clase:</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        {paso("Antes, en el aula", "El cuaderno pre-visita y los dossieres de fuentes despiertan las preguntas que el alumnado traerá al barranco.", ORO)}
+        {paso("Durante, en el territorio", "Centro de Interpretación, Museo, Túnel de la Experiencia Histórica y 2 km de recorrido guiado. El alumnado no escribe: mira, escucha, toca y pregunta, con el catálogo de especies y la guía de geología en el móvil, aunque no haya conexión.", ALM)}
+        {paso("Después, de vuelta al centro", "El cuaderno post-visita ordena lo aprendido y el concurso <em>Cuando mis abuelos tenían mi edad</em> lo lleva a la memoria de cada familia. La visita termina con una pregunta, no con un resumen: ¿qué territorio queremos construir?", TAB)}
+      </table>
+    </td></tr>
+
+{SEP}
+
+    <!-- 7. Invitación: recursos y visitas en 2027 -->
+    <tr><td class="pad" style="padding:26px 40px 0;">
+      {titulo_sec("Curso 2026–2027", "¿Incluimos San Blas en su programación de 2027?")}
+      <p class="texto" style="margin:0 0 16px;font-family:{SERIF};font-size:17px;line-height:27px;color:{BASALTO};">Visita guiada de 3º de Primaria a Bachillerato y FP, con cuadernos gratuitos para el aula. Estos son los datos para planificarla:</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:2px solid {BASALTO};">
+        <tr>{ficha("Duración", "2,5–3 h")}{ficha("Recorrido, fácil", "2 km")}{ficha("Grupo por jornada", "20–100", ultimo=True)}</tr>
+        <tr>{ficha("Alumnado de Tenerife", "10 €", ALM)}{ficha("Alumnado no residente", "22,50 €", ALM)}{ficha("Profesorado acompañante", "Gratis", ALM, ultimo=True)}</tr>
+      </table>
+      <p style="margin:14px 0 22px;font-family:{SERIF};font-size:15px;line-height:23px;color:{SUAVE};">Desde las 9:30 h o a la llegada de la guagua. Cada alumno o alumna trae su desayuno. Espacios interiores adaptados para movilidad reducida. Para más de 100 alumnos y alumnas, preparamos una oferta especial. Todo el detalle, en el {enlace("dossier de la visita", L['dossier'], SUAVE)}.</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{BASALTO}" style="background:{BASALTO};border-radius:8px;">
-        <tr><td style="padding:22px 24px;font-family:{SANS};font-size:15px;line-height:23px;color:{IGN};">
-          <p style="margin:0 0 6px;font-size:17px;font-weight:bold;color:#ffffff;">¿Preparamos la visita de su centro en 2027?</p>
-          <a href="{L['correo']}" style="color:#ffffff;font-weight:bold;text-decoration:none;">{MAIL}</a><br>
-          <a href="{L['tel']}" style="color:#ffffff;font-weight:bold;text-decoration:none;">922 097 040</a> <span style="color:{IGN};">(teléfono o </span><a href="{L['wa']}" style="color:{IGN};">WhatsApp</a><span style="color:{IGN};">)</span>
+        <tr><td style="padding:26px 26px 28px;font-family:{SANS};color:{IGN};">
+          <p style="margin:0 0 6px;font-size:21px;line-height:27px;font-weight:bold;color:#ffffff;">Reserven su fecha para 2027</p>
+          <p style="margin:0 0 20px;font-family:{SERIF};font-size:16px;line-height:24px;">Cuéntennos el centro, los cursos, el número aproximado de alumnado y dos o tres fechas posibles.</p>
+          {boton("Solicitar una fecha", L['reservar'], ORO, BASALTO)}
+          <p style="margin:20px 0 0;font-size:15px;line-height:24px;">
+            <a href="{L['correo']}" style="color:#ffffff;font-weight:bold;text-decoration:none;">{MAIL}</a><br>
+            <a href="{L['tel']}" style="color:#ffffff;font-weight:bold;text-decoration:none;">922 097 040</a> <span style="color:{IGN};">(teléfono o </span><a href="{L['wa']}" style="color:{IGN};">WhatsApp</a><span style="color:{IGN};">)</span>
+          </p>
         </td></tr>
       </table>
     </td></tr>
+
+    <!-- 8. Despedida -->
+    <tr><td class="pad texto" style="padding:34px 40px 40px;font-family:{SERIF};font-size:17px;line-height:27px;color:{BASALTO};">
+      <p style="{P}">Gracias por compartir con nosotros otro año de descubrimientos. Que estas fiestas les traigan descanso y buena compañía, y que 2027 nos encuentre de nuevo en el barranco, aprendiendo juntos a leer Canarias.</p>
+      <p style="margin:0;">¡Feliz Navidad y próspero 2027!<br><span style="font-family:{SANS};font-size:15px;font-weight:bold;">El equipo de San Blas Reserva Ambiental</span></p>
+      <p style="margin:18px 0 0;font-family:{SANS};font-size:14px;line-height:21px;color:{SUAVE};">¿Algún compañero o compañera quiere recibir estas novedades? Reenvíenle este correo: con {enlace("Abonarme a novedades educativas", L['abonarme'], SUAVE)} se apunta en un momento.</p>
+    </td></tr>
   </table>
 
-  <!-- Pie legal -->
+  <!-- Pie legal (el mismo del correo de inicio de curso) -->
   <table role="presentation" class="contenedor" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
     <tr><td class="pad" align="center" style="padding:22px 30px 0;font-family:{SANS};font-size:12px;line-height:18px;color:{SUAVE};">
-      San Blas Reserva Ambiental · San Miguel de Abona, Tenerife.<br>
+      San Blas Reserva Ambiental, San Miguel de Abona, Tenerife.<br>
       Aprender del territorio. Escuchar su memoria. Compartirla entre generaciones.<br><br>
       Si no quieren recibir más correos nuestros, respondan a este mensaje con la palabra <a href="{h(L['baja'])}" style="color:{SUAVE};font-weight:bold;">BAJA</a>.<br>
-      Más información sobre sus datos en nuestra <a href="{h(L['privacidad'])}" style="color:{SUAVE};">política de privacidad</a>.<br>
       Foto del cardón: Jakob Fahr, CC BY-NC, vía iNaturalist.
     </td></tr>
     <tr><td align="center" style="padding:16px 0 0;">
@@ -310,20 +360,18 @@ txt = f'''¿No ven bien este correo? Ábranlo en el navegador:
 {ONLINE}
 
 NAVIDAD 2026 · FELICES FIESTAS
-Feliz Navidad. Seguimos aprendiendo a leer Canarias con ustedes
+Feliz Navidad y feliz 2027 desde el barranco de San Blas
 
-Estimado profesorado:
+Estimada comunidad educativa:
 
-En estas fechas queremos pararnos un momento para darles las gracias. A los y las docentes que preparan la visita en el aula y la continúan después; a los centros educativos y sus equipos directivos, que confían en San Blas para aprender fuera del aula; y a las familias que comparten sus recuerdos con el alumnado en el concurso «Cuando mis abuelos tenían mi edad».
+En nombre de todo el equipo de San Blas Reserva Ambiental, les deseamos una feliz Navidad y un 2027 lleno de buenas preguntas.
 
-El curso pasado nos visitaron 43 grupos escolares y más de 2.300 alumnos y alumnas. Cada grupo que recorre el barranco nos recuerda por qué hacemos esto: el territorio enseña cuando se aprende a mirarlo.
+Queremos darles las gracias de corazón. A los centros educativos, equipos directivos, docentes y responsables de actividades complementarias que eligieron San Blas para aprender fuera del aula, y a las familias que comparten sus recuerdos con el alumnado en el concurso «Cuando mis abuelos tenían mi edad». El curso pasado nos visitaron 43 grupos escolares y más de 2.300 alumnos y alumnas: cada una de esas mañanas en el barranco nos enseñó algo también a nosotros.
 
-Por eso dedicamos este trimestre a crear. Aquí les contamos lo nuevo que ya pueden usar en sus clases.
-
-Les deseamos una feliz Navidad y un 2027 lleno de buenas preguntas.
+Nuestro trabajo no termina cuando el alumnado sale de la Reserva. Por eso este otoño lo dedicamos a crear materiales para seguir aprendiendo en clase. Aquí los tienen.
 
 ----------------------------------------
-LO NUEVO EN LA WEB DE MATERIALES
+NUEVOS MATERIALES DIDÁCTICOS
 Publicado en noviembre de 2026
 ----------------------------------------
 
@@ -339,7 +387,7 @@ CATÁLOGO DE ESPECIES
 {M}catalogo/
 
 GUÍA DE GEOLOGÍA
-17 fichas sobre la ignimbrita de El Abrigo, la pómez, el basalto, el barranco y la costa, con la columna de la pared del barranco y sus fuentes citadas. Adaptada a cuatro niveles del alumnado y también disponible sin conexión.
+17 fichas sobre la ignimbrita de El Abrigo, la pómez, el basalto, el barranco y la costa, con la columna de la pared del barranco y sus fuentes citadas (IGME). Adaptada a cuatro niveles del alumnado y también disponible sin conexión.
 {M}geologia/
 
 DOSSIERES DE FUENTES PARA ESO Y BACHILLERATO
@@ -361,43 +409,62 @@ Fuentes y lecturas: {M}#fuentes
 >> DESCUBRAN NUESTROS NUEVOS MATERIALES: {M}
 
 ----------------------------------------
-INNOVAR NO ES UN ESLOGAN: ES CÓMO TRABAJAMOS
+LA INNOVACIÓN EDUCATIVA, UN TRABAJO DE TODOS LOS DÍAS
 ----------------------------------------
-Entendemos la educación como un proceso vivo, que pide creatividad, actualización constante, accesibilidad y capacidad de escuchar a docentes y alumnado. Así se nota en lo que publicamos:
+Entendemos la educación como un proceso vivo, que pide creatividad, actualización constante, accesibilidad y escucha. No lo planteamos como un lema, sino como una forma de trabajar que se puede comprobar en cada material:
 
 * Rigor que se puede comprobar. Cada dato tiene su fuente: el Banco de Datos de Biodiversidad de Canarias para los endemismos, el IGME para la geología y la bibliografía citada en cada dossier.
 * Un material para cada nivel. Cuadernos para cuatro niveles, de 3º de Primaria a Bachillerato y FP, con su ficha curricular de Canarias; fichas web que se ajustan al nivel del alumnado; y versiones en Word para adaptarlo todo a cada grupo.
-* Abierto y accesible. Gratuito, con guías en cinco idiomas y webs que funcionan sin conexión en el móvil durante la visita.
-* Vivo y compartido. Enlazamos siempre la última versión y guardamos el histórico de cambios ({M}historico.html). El catálogo crece con las observaciones de quienes visitan la Reserva en iNaturalist ({L['inat']}).
+* Abierto y accesible. Gratuito, con guías en cinco idiomas y webs que funcionan sin conexión en el móvil durante la visita. Siempre enlazamos la última versión y guardamos el histórico de cambios: {M}historico.html
+* Escuchamos al profesorado. Cada material tiene un buzón para avisarnos de errores o proponer mejoras, y reunimos las actividades que el profesorado diseña a partir de la visita.
 
-----------------------------------------
-MIRANDO A 2027: CON GANAS DE SEGUIR CREANDO CON USTEDES
-----------------------------------------
-Empezamos el nuevo año con la misma ilusión con la que abrimos el curso: seguir investigando el barranco, escuchando al profesorado y creando recursos que ayuden a mirar Canarias con otros ojos.
-
-Muchas de las mejores ideas nacen en sus aulas. Si diseñaron una actividad que funcionó, vieron algo que mejorar o echan algo en falta, escríbannos a {MAIL}:
+¿Diseñaron una actividad que funcionó o echan algo en falta? Escríbannos a {MAIL}:
 - Para enviar una actividad, usen el asunto «Repositorio de actividades · [materia] · [curso]».
 - Para una sugerencia, el asunto «Tengo una sugerencia».
 
-¿Algún compañero o compañera quiere recibir estas novedades? Reenvíenle este correo: basta con escribir a {MAIL} con el asunto «Abonarme a novedades educativas».
+----------------------------------------
+DEL AULA AL BARRANCO, Y DE VUELTA AL AULA
+----------------------------------------
+Hay cosas que solo se entienden delante de ellas. En San Blas el territorio sustituye a la vitrina: la ignimbrita que se toca, el cardonal-tabaibal que vive con poca agua, la presa y los eres que cuentan cómo se captó cada gota, y las cuevas y restos arqueológicos de los antiguos canarios en el propio barranco.
 
-Felices fiestas. Que estos días les traigan descanso, buena compañía y ganas de volver al aula en enero.
+Por eso pensamos la visita como una secuencia que empieza y termina en clase:
+- Antes, en el aula. El cuaderno pre-visita y los dossieres de fuentes despiertan las preguntas que el alumnado traerá al barranco.
+- Durante, en el territorio. Centro de Interpretación, Museo, Túnel de la Experiencia Histórica y 2 km de recorrido guiado. El alumnado no escribe: mira, escucha, toca y pregunta, con el catálogo de especies y la guía de geología en el móvil, aunque no haya conexión.
+- Después, de vuelta al centro. El cuaderno post-visita ordena lo aprendido y el concurso «Cuando mis abuelos tenían mi edad» lo lleva a la memoria de cada familia. La visita termina con una pregunta, no con un resumen: ¿qué territorio queremos construir?
 
-Un saludo muy cordial,
-El equipo educativo de San Blas Reserva Ambiental
+----------------------------------------
+¿INCLUIMOS SAN BLAS EN SU PROGRAMACIÓN DE 2027?
+Curso 2026–2027
+----------------------------------------
+Visita guiada de 3º de Primaria a Bachillerato y FP, con cuadernos gratuitos para el aula.
+- Duración: 2,5–3 h
+- Recorrido: 2 km, dificultad fácil
+- Grupo: de 20 a 100 personas por jornada
+- Alumnado de Tenerife: 10 €
+- Alumnado no residente: 22,50 €
+- Profesorado acompañante: gratis
+Desde las 9:30 h o a la llegada de la guagua. Cada alumno o alumna trae su desayuno. Espacios interiores adaptados para movilidad reducida. Para más de 100 alumnos y alumnas, preparamos una oferta especial.
+Dossier de la visita: {D}
 
-¿Preparamos la visita de su centro en 2027?
+RESERVEN SU FECHA PARA 2027
+Cuéntennos el centro, los cursos, el número aproximado de alumnado y dos o tres fechas posibles.
+Solicitar una fecha: {D}#reservar
 {MAIL}
 922 097 040 (teléfono o WhatsApp)
 
+Gracias por compartir con nosotros otro año de descubrimientos. Que estas fiestas les traigan descanso y buena compañía, y que 2027 nos encuentre de nuevo en el barranco, aprendiendo juntos a leer Canarias.
+
+¡Feliz Navidad y próspero 2027!
+El equipo de San Blas Reserva Ambiental
+
+¿Algún compañero o compañera quiere recibir estas novedades? Reenvíenle este correo: basta con escribir a {MAIL} con el asunto «Abonarme a novedades educativas».
+
 --
-San Blas Reserva Ambiental · San Miguel de Abona, Tenerife.
+San Blas Reserva Ambiental, San Miguel de Abona, Tenerife.
 Aprender del territorio. Escuchar su memoria. Compartirla entre generaciones.
 Si no quieren recibir más correos nuestros, respondan a este mensaje con la palabra BAJA.
-Política de privacidad: {M}privacidad.html
 Foto del cardón: Jakob Fahr, CC BY-NC, vía iNaturalist.
 '''
-
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 open(f"{out}/correo-navidad-2026.html", "w").write(html)
