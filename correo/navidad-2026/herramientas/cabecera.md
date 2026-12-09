@@ -1,0 +1,1 @@
+La cabecera (`img/cabecera.jpg`, 1200×640) es `dossier/img/presa.jpg` con un degradado a basalto arriba y abajo, un marco dorado fino (#e2b850), estrellas y una estrella dorada de ocho puntas. Se montó en HTML/SVG y se capturó con Chromium.
